@@ -21,6 +21,8 @@
         "category": "Developer Tools",
         "websiteURL": "https://www.perxona.ai/developer",
         "supportURL": "https://github.com/XRSPACE-Inc/perxona-connect-kit/issues",
+        "privacyPolicyURL": "https://www.perxona.ai/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.perxona.ai/legal/platform-terms-of-service",
         "defaultPrompt": [
           "Build an HTML page where a talking 3D avatar welcomes visitors to my bakery.",
           "Add a Perxona avatar to my React app that speaks each reply from my chat API.",
