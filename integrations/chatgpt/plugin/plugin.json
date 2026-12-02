@@ -33,7 +33,7 @@
         "logo": "./assets/icon.png"
       },
       "publication": {
-        "release_notes": "First release: the perxona-connect skill for building web apps with a talking 3D avatar from Perxona Connect Kit."
+        "release_notes": "First release: the perxona-connect-kit skill for building web apps with a talking 3D avatar from Perxona Connect Kit."
       }
     }
   }

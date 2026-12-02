@@ -5,7 +5,7 @@ Use Perxona Connect Kit from the AI tool you already use, with or without code.
 | You are… | Use | Start here |
 | --- | --- | --- |
 | Not a developer | **Lovable**: describe the app, get a live site | [`lovable/`](lovable/README.md) |
-| Not a developer, want guidance first | **ChatGPT**: the `perxona-connect` skill, or a shared Perxona Avatar Builder Project that writes your Lovable prompts | [`chatgpt/`](chatgpt/README.md) |
+| Not a developer, want guidance first | **ChatGPT**: the `perxona-connect-kit` skill, or a shared Perxona Avatar Builder Project that writes your Lovable prompts | [`chatgpt/`](chatgpt/README.md) |
 | A developer | **Claude Code** with the `perxona-connect` plugin, or Codex with `AGENTS.md` | [`claude/`](claude/README.md) |
 | Anyone, quick prototype | **Claude or ChatGPT** writes one HTML file you open in a browser | [`starter/avatar.html`](starter/avatar.html) |
 

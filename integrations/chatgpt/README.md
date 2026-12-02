@@ -5,7 +5,7 @@ directory.
 
 | Way | Who sets it up | Best for |
 | --- | --- | --- |
-| **Skill** (recommended) | Each user, or a workspace admin | Anyone on a plan with Skills. ChatGPT's copy of the `perxona-connect` skill Claude uses. |
+| **Skill** (recommended) | Each user, or a workspace admin | Anyone on a plan with Skills. ChatGPT's copy of the `perxona-connect` skill Claude uses, named `perxona-connect-kit`. |
 | **Project** | One organizer, shared with the team | Guided help for non-developers, including ready-to-paste Lovable prompts |
 
 > [!NOTE]
@@ -20,20 +20,20 @@ Build the uploads first:
 sh integrations/chatgpt/build-uploads.sh
 ```
 
-This writes `integrations/chatgpt/uploads/` (git-ignored): `perxona-connect.zip` for the skill,
+This writes `integrations/chatgpt/uploads/` (git-ignored): `perxona-connect-kit.zip` for the skill,
 `project/` with five files for a Project, and `perxona-connect-kit-plugin.zip` for the
 [public listing](#public-listing-in-the-plugins-directory).
 
 ## Option 1 · Skill (recommended)
 
 1. In ChatGPT, open **Plugins → Skills → Create → Upload from your computer**.
-2. Pick `uploads/perxona-connect.zip`, then save and install it.
+2. Pick `uploads/perxona-connect-kit.zip`, then save and install it.
 3. In any chat, ask for an avatar app. ChatGPT uses the skill when the request matches.
 
 Skills are available on Business, Enterprise and Edu plans. Enterprise and Edu admins may need to
 turn them on.
 
-The skill ([`plugin/skills/perxona-connect/SKILL.md`](plugin/skills/perxona-connect/SKILL.md)) is
+The skill ([`plugin/skills/perxona-connect-kit/SKILL.md`](plugin/skills/perxona-connect-kit/SKILL.md)) is
 a copy of Claude's ([`SKILL.md`](../claude/plugin/skills/perxona-connect/SKILL.md)). This copy
 has no Claude product names and never asks the user for a key. It also gives existing web
 apps, Lovable and a Perxona chatbot their own paths, and adds a "First-time setup" section that
@@ -72,7 +72,7 @@ Perxona itself. OpenAI accepts a skills-only plugin without test cases or a demo
 | File | What it is |
 | --- | --- |
 | [`plugin/plugin.json`](plugin/plugin.json) | Package identity, plus the listing text, category, icon and starter prompts under `extensions.com.openai`. The portal fills in its form from these. |
-| [`plugin/skills/perxona-connect/SKILL.md`](plugin/skills/perxona-connect/SKILL.md) | The skill |
+| [`plugin/skills/perxona-connect-kit/SKILL.md`](plugin/skills/perxona-connect-kit/SKILL.md) | The skill |
 | `plugin/assets/icon.png` | The listing and composer icon, the same image as the Claude plugin's |
 
 To submit it, or an update:
