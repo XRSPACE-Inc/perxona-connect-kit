@@ -63,9 +63,9 @@ fetch one, give the user its link and say which lines to change.
    response. In Lovable that call is
    `supabase.functions.invoke("perxona-chat", { body: { messages } })`.
 5. **Starting fresh with a server** (a coding agent working in their repo): clone the kit, run
-   `samples/express`, and scaffold from `samples/express/public/demos/embed/` (about 170 lines).
-   Read `samples/express/AGENTS.md` first. Do not fork `demos/studio/`: it is a tool of about
-   1200 lines, not a template.
+   `samples/express`, and scaffold from `samples/express/public/demos/embed/` (a few hundred
+   lines). Read `samples/express/AGENTS.md` first. Do not fork `demos/studio/`: it is a tool
+   of well over a thousand lines, not a template.
 
 A chat app's built-in preview (such as a canvas) usually cannot load the presenter engine from
 `cdn.perxona.ai`. Write a complete `.html` file for the user to download and open or host, and
