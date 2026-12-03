@@ -121,7 +121,8 @@ apart. A third, separate case — **no subscription record for the org at all** 
 way. At that
 point, sign in to [Perxona Console](https://console.perxona.ai/asia) (use the region matching your account)
 with your Connect account credentials (the same email and password you set during [sign-up](#getting-a-connect-account)), open
-the organization management page, review **Subscription**, then top up credits or upgrade the plan.
+the organization management page and review **Subscription**: it shows your usage and how to add credits or change the
+plan.
 
 > **Note:** `PERXONA_CONNECT_SECRET_KEY` in `.env` carries organization and billing permissions and must never reach a
 > browser. The browser only ever receives `PERXONA_CONNECT_PUBLISHABLE_KEY` (via `GET /api/connect-key`), which cannot
@@ -537,7 +538,7 @@ key _type_ is not one of them — reading the catalog needs only permissions bot
 **Chat suddenly fails with a `code` in the body?** Two codes mean a subscription issue, not a bad credential: `400` with
 `{"code": 1003, ...}` means either the organization's credits ran out or its subscription is no longer active (the
 `details` field tells the two apart); `403` with `{"code": 14005, ...}` means no subscription record exists for the org
-at all. See [Usage and Subscription](#usage-and-subscription) to top up or upgrade the plan.
+at all. See [Usage and Subscription](#usage-and-subscription) for where to add credits or change the plan.
 
 **Why doesn't the avatar appear, or why is there no sound?** Audio playback must be unlocked by a real user gesture.
 Audio needs a user gesture: **Launch Presenter** in `studio`, or sending your first message in `embed`. Either one calls

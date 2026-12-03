@@ -239,6 +239,7 @@ like one of these:
 `{"code": 1003, "details": "Subscription status is not valid for org_id: ..."}` — the `details` field is what tells the two
 apart. A third, separate case — **no subscription record for the org at all** — fails with HTTP `403` and
 `{"code": 14005, "details": "No active subscription found for org_id: ..."}` instead; both demos treat all three the same
-way (see the `demos/embed/` bullet above). Top up or upgrade via
-**Subscription** in [Perxona Console](https://console.perxona.ai/asia) (use the region matching your account). See the full
+way (see the `demos/embed/` bullet above). **Subscription** in
+[Perxona Console](https://console.perxona.ai/asia) (use the region matching your account) shows the usage and how to add
+credits or change the plan. See the full
 notice in [`README.md`](README.md#usage-and-subscription).
