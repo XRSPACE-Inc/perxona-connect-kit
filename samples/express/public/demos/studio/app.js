@@ -472,7 +472,7 @@ async function refreshCredit() {
     if (credit.is_quota_exceeded) {
       creditUsageSummary.classList.add("exhausted");
       creditUsageSummary.textContent = `${credit.used_credit_points} / ${credit.total_credit_points} used — quota exhausted`;
-      creditStatus.textContent = `Out of credit. Top up or upgrade at ${appConfig.subscriptionUrl}`;
+      creditStatus.textContent = `Out of credit. See how to add credits or change the plan at ${appConfig.subscriptionUrl}`;
     } else {
       creditUsageSummary.classList.remove("exhausted");
       const periodEnd = new Date(credit.period_end).toLocaleString();

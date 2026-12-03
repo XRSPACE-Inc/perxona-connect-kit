@@ -316,7 +316,8 @@ two apart. A third, separate case — **no subscription record for the org at al
 `{"code": 14005, "details": "No active subscription found for org_id: ..."}` instead. At that point, sign in to
 [Perxona Console](https://console.perxona.ai/asia) (use the region matching your account) with your Connect account
 credentials (see [`samples/express/README.md`](samples/express/README.md#getting-a-connect-account) for sign-up steps),
-open the organization management page, review **Subscription**, then top up credits or upgrade the plan.
+open the organization management page and review **Subscription**: it shows your usage and how to add credits or
+change the plan.
 
 </details>
 
