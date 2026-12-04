@@ -1,4 +1,5 @@
 // PerxonaAvatar: a talking 3D avatar for a React + Vite app (Lovable, or any other).
+// Keep in sync with integrations/react/PerxonaAvatar.tsx: same logic, neutral comments there.
 //
 // Drop this file in src/components/. It needs only the PUBLISHABLE Connect key, which is
 // meant to be readable by the browser, so it can live in src/config/perxona.ts. Never put the
@@ -65,7 +66,11 @@ export type PerxonaAvatarHandle = {
 type Props = {
   publishableKey: string;
   region?: "asia" | "eu";
-  /** Leave all three empty to use the first avatar, scene and voice in the catalog. */
+  /**
+   * Leave all three empty to use the first avatar, scene and voice in the catalog. If that
+   * avatar has no motion setup, speak() fails (HTTP 400 from /connect/presentation): pass the
+   * avatarId of one that speaks.
+   */
   avatarId?: string;
   sceneId?: string;
   voiceId?: string;

@@ -1,6 +1,6 @@
 ---
 name: perxona-connect
-description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the <sv-presenter> web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo, its Express sample, or its Lovable starter.
+description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the sv-presenter web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo or its Express sample.
 ---
 
 # Perxona Connect Kit
@@ -35,20 +35,20 @@ https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/llms-full
    `samples/express`, and scaffold from `samples/express/public/demos/embed/` (a few hundred
    lines). Read `samples/express/AGENTS.md` first. Do not fork `demos/studio/`: it is a tool
    of well over a thousand lines, not a template.
-2. **No backend** (static page, Lovable, a hackathon prototype, a file the user downloads):
+2. **No backend** (static page, an app builder, a hackathon prototype, a file the user downloads):
    use the publishable key directly in the page. Start from
    https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/starter/avatar.html
    (plain HTML) or
-   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/lovable/PerxonaAvatar.tsx
+   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/react/PerxonaAvatar.tsx
    (React). Fetch the file and keep its logic; do not rewrite the loader.
 3. **They need a Perxona chatbot without a server of their own**: a serverless relay holds
    the secret key. Template:
-   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/lovable/supabase/functions/perxona-chat/index.ts
+   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/supabase/functions/perxona-chat/index.ts
    (Supabase/Deno; port it to the user's platform if needed).
 
-In a chat app (a claude.ai artifact or ChatGPT canvas), the preview usually cannot load the
-presenter engine from `cdn.perxona.ai`. Write a complete `.html` file for the user to download
-and open or host, and say so. For a no-code builder, suggest Lovable (`integrations/lovable/README.md` in the repo).
+In a chat app's preview (a claude.ai artifact, for example), the presenter engine from
+`cdn.perxona.ai` usually cannot load. Write a complete `.html` file for the user to download
+and open or host, and say so.
 
 ## Integration, in order
 

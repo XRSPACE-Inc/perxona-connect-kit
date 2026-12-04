@@ -1,7 +1,7 @@
-# Perxona avatar: project knowledge
+# Perxona avatar: project instructions
 
-Paste everything below the line into Lovable: **Project settings → Knowledge**. It keeps the
-AI on the rules for every prompt in this project.
+Paste everything below the line into Lovable: open the project's **More** panel, then
+**Settings → Instructions**. It keeps the AI on the rules for every prompt in this project.
 
 ---
 
@@ -64,8 +64,8 @@ Choose one. Ask the user if it is unclear.
 
 - Avatar status `error` with "Connect key rejected": the key is not the publishable one, or
   the current domain is not in the key's allowed domains. Tell the user to add
-  `*.lovable.app` and `*.lovableproject.com` (and any custom domain) in the Perxona Console.
-  Retrying does not help.
+  `*.lovable.app` in the Perxona Console. It covers the editor preview and the published app.
+  A custom domain needs its own entry. Retrying does not help.
 - `perxona-chat` returns `code` 1003 or 14005: the organization's Perxona credits or
   subscription need attention. Show: "The avatar's credits are used up. Please check the
   Perxona Console." Never show the raw error details; they contain the organization id.
@@ -73,6 +73,12 @@ Choose one. Ask the user if it is unclear.
   the stage could not come up (for example, an avatar that will not load). Show the message
   and offer a reload.
 - `speak()` returns `AUDIO_CONTEXT_UNAVAILABLE`: `unlockAudio()` did not run in a user gesture.
+- `speak()` returns `success: false` with "could not fetch the presentation payload from the
+  Connect API", while the avatar shows and the chat works: the avatar has no motion setup, so
+  `POST /api/v1/connect/presentation` answers HTTP 400 (`motion_platform.suggestion_source`).
+  Without `avatarId`, the component uses the first avatar in the catalog. Ask the user for the
+  ID of an avatar that already speaks and pass it as `avatarId`, or tell them to set that
+  avatar's motion suggestion source in the Perxona Console's Studio. Do not edit the component.
 
 ## Do not
 
