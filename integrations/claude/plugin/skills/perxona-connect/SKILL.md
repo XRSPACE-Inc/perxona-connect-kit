@@ -1,6 +1,6 @@
 ---
 name: perxona-connect
-description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the <sv-presenter> web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo or its Express sample.
+description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the sv-presenter web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo or its Express sample.
 ---
 
 # Perxona Connect Kit
