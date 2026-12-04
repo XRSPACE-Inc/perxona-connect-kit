@@ -32,7 +32,7 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
   `VITE_`/`NEXT_PUBLIC_` variable, or a commit. On Lovable it goes into Lovable Cloud
   Secrets as `PERXONA_CONNECT_SECRET_KEY`.
 - Secret key: leave its allowed domains empty. Publishable key: restrict its allowed domains
-  to where the app is served (Lovable: `*.lovable.app`, `*.lovableproject.com`).
+  to where the app is served (Lovable: `*.lovable.app`, which covers preview and publish).
 - Send `X-Connect-Key: <key>`. Never also send `Authorization`; the API answers 400.
 
 ## Presenter facts that cause most bugs
@@ -63,9 +63,10 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 ## Writing Lovable prompts (non-technical users)
 
 Give the user, in order, each in its own code block so they can copy it:
-1. Setup steps: create a publishable key and allow `*.lovable.app` and `*.lovableproject.com`;
-   create a Lovable project; paste the project Knowledge from `lovable-README.md` step 2 (point
-   them to `integrations/lovable/knowledge.md` in the repo); turn on Lovable Cloud.
+1. Setup steps: create a publishable key and allow `*.lovable.app`; create a Lovable project;
+   paste Lovable's project Instructions (More panel → Settings → Instructions) as in
+   `lovable-README.md` step 2 (point them to `integrations/lovable/knowledge.md` in the repo);
+   turn on Lovable Cloud.
 2. One starter prompt adapted from `lovable-README.md` (option A for Lovable AI, B for
    scripted, C for a Perxona chatbot), with their persona and layout filled in. Leave
    `<YOUR_PUBLISHABLE_KEY>` as a placeholder they replace in Lovable, not here.
