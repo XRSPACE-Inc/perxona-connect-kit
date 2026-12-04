@@ -12,14 +12,13 @@ out="$here/uploads"
 rm -rf "$out"
 mkdir -p "$out/project"
 
-# The skill is shared with Claude: one SKILL.md, same format on both platforms.
+# The kit's shared skill: one SKILL.md, the same format on every platform.
 (cd "$root/integrations/claude/plugin/skills" && zip -qr "$out/perxona-connect.zip" perxona-connect -x '*.DS_Store')
 
 cp "$root/llms-full.txt" "$out/project/llms-full.txt"
 cp "$root/integrations/starter/avatar.html" "$out/project/avatar.html"
-cp "$root/integrations/lovable/PerxonaAvatar.tsx" "$out/project/PerxonaAvatar.tsx"
-cp "$root/integrations/lovable/supabase/functions/perxona-chat/index.ts" "$out/project/perxona-chat.ts"
-cp "$root/integrations/lovable/README.md" "$out/project/lovable-README.md"
+cp "$root/integrations/react/PerxonaAvatar.tsx" "$out/project/PerxonaAvatar.tsx"
+cp "$root/integrations/supabase/functions/perxona-chat/index.ts" "$out/project/perxona-chat.ts"
 
 echo "Skill (ChatGPT → Plugins → Skills → Create → Upload): $out/perxona-connect.zip"
 echo "Project files (ChatGPT → Projects → project files):"

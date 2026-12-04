@@ -4,7 +4,7 @@
 
   One file, no server. A talking 3D avatar driven by the PUBLISHABLE Connect key, which is
   the key meant to be readable by the browser. This is the pattern for hosts that have no
-  backend of their own (Lovable, a static site, a hackathon prototype).
+  backend of their own (a static site, an app builder, a hackathon prototype).
 
   What this file can do with only the publishable key:
     - read the catalog (avatars, scenes, voices)
@@ -12,11 +12,10 @@
 
   What it cannot do, and must never try to: talk to a Perxona chatbot, manage chatbots,
   read credit usage. Those need the SECRET key, which lives only on a server
-  (see ../lovable/supabase/functions/perxona-chat/index.ts for a serverless one).
+  (see ../supabase/functions/perxona-chat/index.ts for a serverless one).
 
   Before you share the page: in the Perxona Console, restrict the publishable key's
-  allowed domains to where this page is served (for Lovable: *.lovable.app and
-  *.lovableproject.com, plus your custom domain). Anyone can read this key
+  allowed domains to the domain where this page is served. Anyone can read this key
   off the page, and presenting speech bills your organization.
 -->
 <html lang="en">
@@ -62,7 +61,7 @@
       };
 
       // ── 2. Give it a brain ─────────────────────────────────────────────────────
-      // Replace this with your agent: an LLM call through your backend, a Lovable AI edge
+      // Replace this with your agent: an LLM call through your backend or a serverless
       // function, a Perxona chatbot behind a server, a scripted tour… The avatar only
       // needs the reply text.
       async function getReply(userText) {
