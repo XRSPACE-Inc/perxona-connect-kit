@@ -1,6 +1,6 @@
 ---
 name: perxona-connect-kit
-description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the <sv-presenter> web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo, its Express sample, or its no-code starter.
+description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the <sv-presenter> web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo, its Express sample, or its browser-only starter.
 ---
 
 # Perxona Connect Kit
@@ -45,24 +45,23 @@ fetch one, give the user its link and say which lines to change.
    <https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/starter/avatar.html>.
    Only the `PERXONA` settings at the top of its script change: region, publishable key, and
    optional avatar, scene and voice IDs.
-2. **An existing web app** (React, Vite, Next.js) that already has a chat route: add the avatar
-   to the frontend with only the publishable key, from
-   <https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/lovable/PerxonaAvatar.tsx>.
-   Pass `publishableKey` and `region` as props, and speak the text the app's own route already
-   returns. In the Next.js App Router, add `"use client";` as the file's first line. No secret
-   key is needed unless the brain is a Perxona chatbot.
-3. **No code: Lovable.** Send the user to
-   <https://github.com/XRSPACE-Inc/perxona-connect-kit/blob/main/integrations/lovable/README.md>.
-   It has the Knowledge text to paste, the remix-a-template route and ready-to-paste starter
-   prompts. Its default brain is Lovable AI, which needs no Perxona secret key.
-4. **A Perxona chatbot as the brain, with no server of their own:** a serverless relay holds
-   the secret key. Lovable is the easiest host (option C in the Lovable guide). Elsewhere, port
-   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/lovable/supabase/functions/perxona-chat/index.ts
-   (a Supabase/Deno function) to the host's serverless functions. The page sends the relay
-   `POST { messages: [{ role: "user" | "assistant", text }] }` and speaks `reply_text` from the
-   response. In Lovable that call is
+2. **A web app** (React, Vite, Next.js), the user's own or one an app builder generates, that
+   already has a chat route or AI step: add the avatar to the frontend with only the publishable
+   key, from
+   <https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/react/PerxonaAvatar.tsx>.
+   Pass `publishableKey` and `region` as props, and speak the text the app already produces. In
+   the Next.js App Router, add `"use client";` as the file's first line. For an app builder,
+   write the prompt the user pastes into it: copy this file unchanged, render it in a container
+   with a fixed height, and call `unlockAudio()` first in the click handler. No secret key is
+   needed unless the brain is a Perxona chatbot.
+3. **A Perxona chatbot as the brain, with no server of their own:** a serverless relay holds
+   the secret key. Deploy
+   https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/supabase/functions/perxona-chat/index.ts
+   as a Supabase Edge Function (Deno), or port it to the host's serverless functions. The page
+   sends the relay `POST { messages: [{ role: "user" | "assistant", text }] }` and speaks
+   `reply_text` from the response. With the Supabase client, that call is
    `supabase.functions.invoke("perxona-chat", { body: { messages } })`.
-5. **Starting fresh with a server** (a coding agent working in their repo): clone the kit, run
+4. **Starting fresh with a server** (a coding agent working in their repo): clone the kit, run
    `samples/express`, and scaffold from `samples/express/public/demos/embed/` (a few hundred
    lines). Read `samples/express/AGENTS.md` first. Do not fork `demos/studio/`: it is a tool
    of well over a thousand lines, not a template.
@@ -83,8 +82,8 @@ their path needs, as a short numbered list with these links:
    https://console.perxona.ai/asia/organization/integration/connect-api-keys/ (avatar menu, top
    right → Management → Integration → Connect API keys) and create:
    - a **Publishable** key, for every path. Its allowed domains can stay empty while the user
-     tests a downloaded file on their own computer. Before sharing the page, add its host: for
-     Lovable, `*.lovable.app` and `*.lovableproject.com`, plus any custom domain.
+     tests a downloaded file on their own computer. Before sharing the page, add the domain
+     where it is served. Each domain is its own entry.
    - a **Secret** key, only for a Perxona chatbot or the Express sample. Leave its allowed
      domains empty.
 
@@ -96,8 +95,7 @@ their path needs, as a short numbered list with these links:
    | --- | --- | --- |
    | One HTML file | `publishableKey` in the file, replacing `pxc_YOUR_PUBLISHABLE_KEY` | Not used |
    | The user's own web app (React, Vite, Next.js) | A config file, or a public build variable (`VITE_…`, `NEXT_PUBLIC_…`) | A server-only environment variable, never a `VITE_`/`NEXT_PUBLIC_` one |
-   | Lovable | `src/config/perxona.ts` | Chatbot only: Lovable Cloud secrets `PERXONA_CONNECT_SECRET_KEY`, `PERXONA_CHATBOT_ID`, and `PERXONA_REGION` = `eu` for an EU account |
-   | A page plus the relay template on another serverless host | In the page, as for one HTML file | The host's secret store, with the same names |
+   | A page plus the relay template on a serverless host | In the page, as for one HTML file | The host's secret store: `PERXONA_CONNECT_SECRET_KEY`, `PERXONA_CHATBOT_ID`, and `PERXONA_REGION` = `eu` for an EU account |
    | Express sample | `.env`: `PERXONA_CONNECT_PUBLISHABLE_KEY` | `.env`: `PERXONA_CONNECT_SECRET_KEY` (required) |
 
 4. **Region.** It is the segment after the host in the user's Console address:
@@ -161,7 +159,6 @@ Facts that cause most bugs:
 The avatar only needs text. Any of these:
 
 - The user's own LLM or agent, called from their backend: `present(await agent(message))`.
-- In Lovable, Lovable AI through an edge function. It needs no extra keys.
 - A **Perxona chatbot** (persona plus knowledge file, created in the Console or Studio):
   server-side `POST {API}/chatbots/{id}/chat` with the **secret** key, body
   `{ messages: [{ role: "user" | "assistant", parts: [{ type: "text", text }] }] }`,

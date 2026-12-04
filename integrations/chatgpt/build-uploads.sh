@@ -16,7 +16,7 @@ mkdir -p "$out/project"
 # plugin.json sits at the root of the ZIP, next to skills/ and assets/.
 (cd "$here/plugin" && zip -qr "$out/perxona-connect-kit-plugin.zip" plugin.json skills assets -x '*.DS_Store')
 
-# The skill is ChatGPT's own copy of Claude's, with provider-neutral wording. See README.md.
+# The skill alone, for ChatGPT's Skills page. See README.md.
 (cd "$here/plugin/skills" && zip -qr "$out/perxona-connect-kit.zip" perxona-connect-kit -x '*.DS_Store')
 
 cp "$root/llms-full.txt" "$out/project/llms-full.txt"
