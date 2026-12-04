@@ -65,7 +65,11 @@ export type PerxonaAvatarHandle = {
 type Props = {
   publishableKey: string;
   region?: "asia" | "eu";
-  /** Leave all three empty to use the first avatar, scene and voice in the catalog. */
+  /**
+   * Leave all three empty to use the first avatar, scene and voice in the catalog. If that
+   * avatar has no motion setup, speak() fails (HTTP 400 from /connect/presentation): pass the
+   * avatarId of one that speaks.
+   */
   avatarId?: string;
   sceneId?: string;
   voiceId?: string;
