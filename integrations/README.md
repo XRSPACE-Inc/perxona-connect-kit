@@ -16,7 +16,7 @@ Use Perxona Connect Kit from the AI tool you already use, with or without code.
 | [`starter/avatar.html`](starter/avatar.html) | Browser-only starter: one HTML file, publishable key only, no server |
 | [`lovable/PerxonaAvatar.tsx`](lovable/PerxonaAvatar.tsx) | The same, as a React component (Lovable, Vite, Next.js client components) |
 | [`lovable/supabase/functions/perxona-chat/`](lovable/supabase/functions/perxona-chat/index.ts) | Serverless relay to a Perxona chatbot; holds the secret key |
-| [`lovable/knowledge.md`](lovable/knowledge.md) | Rules for Lovable's project Knowledge |
+| [`lovable/knowledge.md`](lovable/knowledge.md) | Rules for Lovable's project Instructions |
 | [`claude/plugin/`](claude/plugin/skills/perxona-connect/SKILL.md) | The `perxona-connect` skill, shared by Claude and ChatGPT, and the Claude Code plugin ([marketplace](../.claude-plugin/marketplace.json)) |
 | [`chatgpt/project-instructions.md`](chatgpt/project-instructions.md) | Instructions for a Perxona Avatar Builder ChatGPT Project |
 
