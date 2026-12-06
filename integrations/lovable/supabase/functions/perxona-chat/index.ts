@@ -1,4 +1,5 @@
 // Perxona Connect Kit: chatbot relay for Lovable Cloud (a Supabase Edge Function).
+// Keep in sync with integrations/supabase/functions/perxona-chat/index.ts: same logic.
 //
 // Only needed when the avatar should answer through a PERXONA CHATBOT (one you created in the
 // Perxona Console or the Express sample's Studio, with its own persona and knowledge file).

@@ -1,4 +1,5 @@
 // PerxonaAvatar: a talking 3D avatar for a React + Vite app (Lovable, or any other).
+// Keep in sync with integrations/react/PerxonaAvatar.tsx: same logic, neutral comments there.
 //
 // Drop this file in src/components/. It needs only the PUBLISHABLE Connect key, which is
 // meant to be readable by the browser, so it can live in src/config/perxona.ts. Never put the
