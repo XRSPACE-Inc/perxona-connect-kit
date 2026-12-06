@@ -6,7 +6,7 @@ directory.
 | Way | Who sets it up | Best for |
 | --- | --- | --- |
 | **Skill** (recommended) | Each user, or a workspace admin | Anyone on a plan with Skills. The `perxona-connect-kit` skill. |
-| **Project** | One organizer, shared with the team | Guided help for non-developers, including ready-to-paste Lovable prompts |
+| **Project** | One organizer, shared with the team | Guided help for non-developers, from idea to a working page |
 
 > [!NOTE]
 > **Why not a custom GPT?** OpenAI is retiring custom GPTs: new ones can no longer be created,
@@ -21,7 +21,7 @@ sh integrations/chatgpt/build-uploads.sh
 ```
 
 This writes `integrations/chatgpt/uploads/` (git-ignored): `perxona-connect-kit.zip` for the skill,
-`project/` with five files for a Project, and `perxona-connect-kit-plugin.zip` for the
+`project/` with four files for a Project, and `perxona-connect-kit-plugin.zip` for the
 [public listing](#public-listing-in-the-plugins-directory).
 
 ## Option 1 · Skill (recommended)
@@ -43,7 +43,7 @@ When you change one, make the same change in the other.
 ## Option 2 · Project
 
 1. In ChatGPT, create a Project named **Perxona Avatar Builder**.
-2. Add the five files from `uploads/project/` as project files.
+2. Add the four files from `uploads/project/` as project files.
 3. Paste everything in [`project-instructions.md`](project-instructions.md) into the Project
    instructions.
 4. Share the Project with your team.
@@ -54,7 +54,7 @@ Rebuild and re-upload whenever the kit changes.
 
 Describe what you want. Examples:
 
-> 我不會寫程式。我想做一個會說中文的 3D 店員，幫客人推薦咖啡，要用 Lovable。
+> 我不會寫程式。我想做一個會說中文的 3D 店員，幫客人推薦咖啡。
 
 > I have a Next.js app with an OpenAI chat route. Add a Perxona avatar that speaks each reply.
 

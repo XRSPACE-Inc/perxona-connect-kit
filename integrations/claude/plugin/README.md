@@ -10,7 +10,7 @@ API behind it.
 - "Build a single HTML page where a talking avatar welcomes visitors to my bakery."
 - "Add a Perxona avatar to my React app that speaks each reply from our `/api/chat` route."
 - "Give my existing chatbot a face and a voice."
-- "Write the Lovable prompts for a 3D interview coach."
+- "Build a 3D interview coach that asks questions out loud and reacts to my answers."
 
 Claude follows the kit's rules: which of the two API keys goes where, the order the avatar starts
 up in, unlocking sound from a click, and the errors to handle.
@@ -28,8 +28,8 @@ these public files from the kit's GitHub repository, so the code it writes match
 
 - `llms-full.txt`, the full developer handbook
 - `integrations/starter/avatar.html`, a browser-only starter page
-- `integrations/lovable/PerxonaAvatar.tsx`, a React avatar component
-- `integrations/lovable/supabase/functions/perxona-chat/index.ts`, a serverless chatbot relay
+- `integrations/react/PerxonaAvatar.tsx`, a React avatar component
+- `integrations/supabase/functions/perxona-chat/index.ts`, a serverless chatbot relay
 
 The code Claude writes for you calls `console.perxona.ai` and loads the avatar engine from
 `cdn.perxona.ai`, using API keys you create in the Perxona Console. Do not paste keys into the

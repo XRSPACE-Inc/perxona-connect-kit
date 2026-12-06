@@ -9,7 +9,7 @@ whole English handbook in one file for context loading.
 - A finished product built on the sample: [`samples/express/public/demos/interview/`](samples/express/public/demos/interview/).
 - No server, or building from Lovable, Claude or ChatGPT: [`integrations/`](integrations/README.md). Its
   [`starter/avatar.html`](integrations/starter/avatar.html) (plain HTML) and
-  [`lovable/PerxonaAvatar.tsx`](integrations/lovable/PerxonaAvatar.tsx) (React) run on the publishable key alone.
+  [`react/PerxonaAvatar.tsx`](integrations/react/PerxonaAvatar.tsx) (React) run on the publishable key alone.
 
 Two keys exist: a secret Connect API key (server only) and a publishable key (browser).
 Never put the secret key in client code or commit a `.env`.
