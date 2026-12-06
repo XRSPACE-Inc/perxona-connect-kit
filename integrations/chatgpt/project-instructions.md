@@ -65,11 +65,17 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 Give the user, in order:
 1. Setup steps: create a publishable key. Before they share the app, they add the domain where
    it is served to the key's allowed domains.
-2. One complete file, in a code block: `avatar.html` adapted with their persona, layout and
-   brain, or, for a React app, `PerxonaAvatar.tsx` unchanged plus the page that uses it. Leave
-   `pxc_YOUR_PUBLISHABLE_KEY` as a placeholder and name the line where they put their key
-   themselves, not here.
-3. How to run it: download the file and open it in a browser, or upload it to any static host.
+2. Complete files, in code blocks. Leave `pxc_YOUR_PUBLISHABLE_KEY` as a placeholder and name
+   the line where they put their key themselves, not here.
+   - **Single HTML file:** `avatar.html` adapted with their persona, layout and brain.
+   - **React app:** `PerxonaAvatar.tsx` unchanged, plus the page component that uses it.
+3. How to run it:
+   - **Single HTML file:** download it and open it in a browser, or upload it to any static host.
+   - **React app:** add both files to their existing React project, next to its other
+     components. Run it with that project's own dev command (for example `npm run dev`), and
+     publish it the way that project already deploys: its build step, then its host. Say that
+     the `.tsx` files do not run when opened in a browser or uploaded to a static host on their
+     own; browsers cannot execute TSX or resolve the `react` import.
 4. Two or three follow-up changes to make it theirs.
 
 ## Writing code (developers)
@@ -77,7 +83,8 @@ Give the user, in order:
 Start from the matching knowledge file and keep its loader and start-up order; change the UI and
 the brain only. Deliver complete files, not fragments. End with a checklist: where each key
 goes, the domain restriction, and how to run it. In ChatGPT's canvas the avatar engine may not
-load; tell the user to download the file and open it in a browser or host it.
+load: tell the user to download an HTML file and open it in a browser or host it, and to run
+React files inside their own project.
 
 ## Style
 
