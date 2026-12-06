@@ -43,7 +43,7 @@
     <img alt="Start in 5 minutes" src="https://img.shields.io/badge/⚡_Start_in_5_minutes-004AFF?style=for-the-badge">
   </a>
   &nbsp;
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit&amp;root-directory=samples%2Fexpress&amp;project-name=perxona-connect-kit&amp;repository-name=perxona-connect-kit&amp;env=PERXONA_CONNECT_SECRET_KEY%2CPERXONA_CONNECT_PUBLISHABLE_KEY&amp;envDescription=Two%20Connect%20API%20keys%20from%20the%20Perxona%20Console%3A%20open%20the%20avatar%20menu%20%28top%20right%29%2C%20then%20Management%2C%20Integration%2C%20Connect%20API%20keys.%20Leave%20the%20secret%20key%27s%20domain%20list%20empty.&amp;envLink=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit%2Fblob%2Fmain%2Fsamples%2Fexpress%2FREADME.md%23getting-a-connect-account&amp;demo-title=Perxona%20Connect%20Kit&amp;demo-description=A%20talking%203D%20AI%20avatar%20with%20lip-sync%20in%20your%20web%20app%2C%20with%20the%20Studio%2C%20Embed%20and%20InterviewCoach%20demos.">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit&amp;root-directory=samples%2Fexpress&amp;project-name=perxona-connect-kit&amp;repository-name=perxona-connect-kit&amp;env=PERXONA_CONNECT_SECRET_KEY%2CPERXONA_CONNECT_PUBLISHABLE_KEY%2CADMIN_TOKEN&amp;envDescription=Two%20Connect%20API%20keys%20from%20the%20Perxona%20Console%3A%20open%20the%20avatar%20menu%20%28top%20right%29%2C%20then%20Management%2C%20Integration%2C%20Connect%20API%20keys.%20Leave%20the%20secret%20key%27s%20domain%20list%20empty.%20ADMIN_TOKEN%20is%20a%20random%20value%20of%20at%20least%2032%20characters%20%28openssl%20rand%20-hex%2032%29%3A%20you%20enter%20it%20in%20the%20deployed%20Studio%20to%20create%20and%20edit%20chatbots.&amp;envLink=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit%2Fblob%2Fmain%2Fsamples%2Fexpress%2FREADME.md%23getting-a-connect-account&amp;demo-title=Perxona%20Connect%20Kit&amp;demo-description=A%20talking%203D%20AI%20avatar%20with%20lip-sync%20in%20your%20web%20app%2C%20with%20the%20Studio%2C%20Embed%20and%20InterviewCoach%20demos.">
     <img alt="Deploy to Vercel" src="https://img.shields.io/badge/▲_Deploy_to_Vercel-000000?style=for-the-badge">
   </a>
   &nbsp;
@@ -106,11 +106,11 @@ it to resolve the avatar and synthesize speech directly against the Connect API.
 <tr>
 <td valign="top">
 
-Click, paste the two keys, deploy. You get a live `*.vercel.app` URL in about a minute.
-The deployed `/api/*` routes are public and act with your secret key, so read
+Click, paste the two keys and a token of your own, deploy. You get a live `*.vercel.app` URL in about a minute.
+Changing chatbots there needs that token, but reading and chat are public and act with your secret key, so read
 [Deploy to Vercel](samples/express/README.md#deploy-to-vercel) before you share the address.
 
-<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit&amp;root-directory=samples%2Fexpress&amp;project-name=perxona-connect-kit&amp;repository-name=perxona-connect-kit&amp;env=PERXONA_CONNECT_SECRET_KEY%2CPERXONA_CONNECT_PUBLISHABLE_KEY&amp;envDescription=Two%20Connect%20API%20keys%20from%20the%20Perxona%20Console%3A%20open%20the%20avatar%20menu%20%28top%20right%29%2C%20then%20Management%2C%20Integration%2C%20Connect%20API%20keys.%20Leave%20the%20secret%20key%27s%20domain%20list%20empty.&amp;envLink=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit%2Fblob%2Fmain%2Fsamples%2Fexpress%2FREADME.md%23getting-a-connect-account&amp;demo-title=Perxona%20Connect%20Kit&amp;demo-description=A%20talking%203D%20AI%20avatar%20with%20lip-sync%20in%20your%20web%20app%2C%20with%20the%20Studio%2C%20Embed%20and%20InterviewCoach%20demos.">
+<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit&amp;root-directory=samples%2Fexpress&amp;project-name=perxona-connect-kit&amp;repository-name=perxona-connect-kit&amp;env=PERXONA_CONNECT_SECRET_KEY%2CPERXONA_CONNECT_PUBLISHABLE_KEY%2CADMIN_TOKEN&amp;envDescription=Two%20Connect%20API%20keys%20from%20the%20Perxona%20Console%3A%20open%20the%20avatar%20menu%20%28top%20right%29%2C%20then%20Management%2C%20Integration%2C%20Connect%20API%20keys.%20Leave%20the%20secret%20key%27s%20domain%20list%20empty.%20ADMIN_TOKEN%20is%20a%20random%20value%20of%20at%20least%2032%20characters%20%28openssl%20rand%20-hex%2032%29%3A%20you%20enter%20it%20in%20the%20deployed%20Studio%20to%20create%20and%20edit%20chatbots.&amp;envLink=https%3A%2F%2Fgithub.com%2FXRSPACE-Inc%2Fperxona-connect-kit%2Fblob%2Fmain%2Fsamples%2Fexpress%2FREADME.md%23getting-a-connect-account&amp;demo-title=Perxona%20Connect%20Kit&amp;demo-description=A%20talking%203D%20AI%20avatar%20with%20lip-sync%20in%20your%20web%20app%2C%20with%20the%20Studio%2C%20Embed%20and%20InterviewCoach%20demos.">
   <img alt="Deploy with Vercel" src="https://vercel.com/button">
 </a>
 
@@ -153,7 +153,20 @@ hands it the publishable key (the sample's `GET /api/config` and `GET /api/conne
   // Load the engine your server points at (PRESENTER_URL in the sample's .env),
   // so the page always matches your account's region.
   const { presenterUrl } = await fetch("/api/config").then((r) => r.json());
-  await import(presenterUrl);
+  // The engine runs with this page's full rights: load it only from a host
+  // listed here, over https. A build you serve on localhost may use http.
+  // Hosting the engine on your own CDN? Add its exact host.
+  const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+  const ALLOWED_PRESENTER_HOSTS = new Set(["cdn.perxona.ai", ...LOCAL_HOSTS]);
+  const url = new URL(presenterUrl, document.baseURI);
+  const { hostname, protocol } = url;
+  const refused = `Refusing the presenter engine from ${protocol}//${hostname}`;
+  if (!ALLOWED_PRESENTER_HOSTS.has(hostname))
+    throw new Error(`${refused}: add its host to ALLOWED_PRESENTER_HOSTS`);
+  const local = LOCAL_HOSTS.has(hostname) && protocol === "http:";
+  if (protocol !== "https:" && !local)
+    throw new Error(`${refused}: it must load over https`);
+  await import(url.href);
 
   const presenter = document.querySelector("sv-presenter");
 
@@ -183,7 +196,7 @@ await presenter.present(reply);
 ```
 
 Because it is a web component, the same code runs in Electron, a Chrome extension or a kiosk browser. Start from
-[`demos/embed/`](samples/express/public/demos/embed/) (about 170 lines) and see the [SDK reference](docs/en/sdk-reference.md)
+[`demos/embed/`](samples/express/public/demos/embed/) (a few hundred lines) and see the [SDK reference](docs/en/sdk-reference.md)
 for motions, emotions and events.
 
 ## Built with Perxona Connect Kit
@@ -303,7 +316,8 @@ two apart. A third, separate case — **no subscription record for the org at al
 `{"code": 14005, "details": "No active subscription found for org_id: ..."}` instead. At that point, sign in to
 [Perxona Console](https://console.perxona.ai/asia) (use the region matching your account) with your Connect account
 credentials (see [`samples/express/README.md`](samples/express/README.md#getting-a-connect-account) for sign-up steps),
-open the organization management page, review **Subscription**, then top up credits or upgrade the plan.
+open the organization management page and review **Subscription**: it shows your usage and how to add credits or
+change the plan.
 
 </details>
 

@@ -13,6 +13,8 @@
  * Zero dependencies, plain ESM, no build step.
  */
 
+/** @typedef {import('@perxona/presenter-types').PresenterStatusEvent} PresenterStatusEvent */
+
 /** @type {HTMLElement & import('@perxona/presenter-types').IPresentationWidget} */
 const presenter = document.querySelector("sv-presenter");
 const $ = (s) => document.querySelector(s);
@@ -27,7 +29,7 @@ const chatForm = $("#chat-form"),
   sendBtn = $("#send-btn"),
   micBtn = $("#mic-btn");
 const chatLog = $("#chat-log"),
-  mood = $("#mood");
+  emotionBadge = $("#emotion");
 
 const TOTAL_QUESTIONS = 5;
 // Created under the kit's app-managed prefix (GET /api/config →
@@ -53,22 +55,22 @@ const LANG_NAME = {
 };
 const UI = {
   en: {
-    q: (n) => `Question ${n} of ${TOTAL_QUESTIONS}`,
+    progressLabel: (n) => `Question ${n} of ${TOTAL_QUESTIONS}`,
     done: "Interview complete",
-    fail: "Sorry, I lost my train of thought. Could you say that again?",
-    place: "Type your answer… (Enter to send, Shift+Enter for a new line)",
+    retryPrompt: "Sorry, I lost my train of thought. Could you say that again?",
+    inputPlaceholder: "Type your answer… (Enter to send, Shift+Enter for a new line)",
   },
   ja: {
-    q: (n) => `質問 ${n} / ${TOTAL_QUESTIONS}`,
+    progressLabel: (n) => `質問 ${n} / ${TOTAL_QUESTIONS}`,
     done: "面接終了",
-    fail: "すみません、もう一度お願いできますか？",
-    place: "回答を入力…（Enterで送信、Shift+Enterで改行）",
+    retryPrompt: "すみません、もう一度お願いできますか？",
+    inputPlaceholder: "回答を入力…（Enterで送信、Shift+Enterで改行）",
   },
   zh: {
-    q: (n) => `第 ${n} 題，共 ${TOTAL_QUESTIONS} 題`,
+    progressLabel: (n) => `第 ${n} 題，共 ${TOTAL_QUESTIONS} 題`,
     done: "面試結束",
-    fail: "不好意思，可以再說一次嗎？",
-    place: "輸入你的回答…（Enter 送出，Shift+Enter 換行）",
+    retryPrompt: "不好意思，可以再說一次嗎？",
+    inputPlaceholder: "輸入你的回答…（Enter 送出，Shift+Enter 換行）",
   },
 };
 const SPEECH_LANG = { en: "en-US", ja: "ja-JP", zh: "zh-TW" };
@@ -99,7 +101,7 @@ Write feedback and question in the language named by lang (en=English, ja=Japane
 const state = {
   role: "",
   lang: "en",
-  q: 0,
+  questionNumber: 0,
   history: [],
   results: [],
   turns: [],
@@ -151,11 +153,11 @@ function appendMessage(role, text) {
 }
 
 function setProgress() {
-  const n = Math.min(state.q, TOTAL_QUESTIONS);
+  const n = Math.min(state.questionNumber, TOTAL_QUESTIONS);
   $("#progress-bar").style.width =
     `${(Math.max(n - 1, 0) / TOTAL_QUESTIONS) * 100}%`;
   $("#progress-text").textContent =
-    state.q > TOTAL_QUESTIONS ? UI[state.lang].done : UI[state.lang].q(n);
+    state.questionNumber > TOTAL_QUESTIONS ? UI[state.lang].done : UI[state.lang].progressLabel(n);
 }
 
 /** Answer controls: off while a reply is pending, so a second answer cannot race the first. */
@@ -163,24 +165,61 @@ function setAnswering(enabled) {
   chatInput.disabled = sendBtn.disabled = micBtn.disabled = !enabled;
 }
 
-/** What to tell the user when a call fails: out-of-credit codes get the subscription link. */
-function failMessage(err, fallback = UI[state.lang].fail) {
+// On a deployment only the owner may create the chatbot (see ensureChatbot).
+// Once it exists, every visitor reuses it.
+const NOT_SET_UP =
+  "InterviewCoach isn't set up on this site yet. Its owner needs to enter the admin token in Studio, then open InterviewCoach once.";
+
+/**
+ * What to tell the user when a call fails: out-of-credit codes get the
+ * subscription link, and a refused chatbot creation gets NOT_SET_UP.
+ */
+function failMessage(err, fallback = UI[state.lang].retryPrompt) {
   const code = err.data?.code;
+  if (code === "admin_token_required" || code === "admin_token_not_set")
+    return NOT_SET_UP;
   return code === 1003 || code === 14005
     ? `Credits are used up. ${config?.subscriptionUrl ?? ""}`
     : fallback;
 }
 
-function showMood({ emotion, intensity }) {
-  mood.textContent = `${emotion} · ${intensity}`;
-  mood.hidden = false;
+function showEmotion({ emotion, intensity }) {
+  emotionBadge.textContent = `${emotion} · ${intensity}`;
+  emotionBadge.hidden = false;
+}
+
+// The engine runs with this page's full rights: Perxona's CDN over https, or
+// a build you serve locally. Your own CDN? Add its exact host to this list.
+// Going live? Drop ...LOCAL_HOSTS, so the page never runs code from a
+// visitor's own machine.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const ALLOWED_PRESENTER_HOSTS = new Set(["cdn.perxona.ai", ...LOCAL_HOSTS]);
+
+/**
+ * The presenter URL, resolved; throws unless it may load the engine.
+ * @param {string} raw
+ * @returns {string}
+ */
+function requireTrustedPresenterUrl(raw) {
+  const url = new URL(raw, document.baseURI);
+  const { hostname, protocol } = url;
+  const refused = `Refusing the presenter engine from ${protocol}//${hostname}`;
+  if (!ALLOWED_PRESENTER_HOSTS.has(hostname))
+    throw new Error(
+      `${refused}: add its host to ALLOWED_PRESENTER_HOSTS in app.js`,
+    );
+  const local = LOCAL_HOSTS.has(hostname) && protocol === "http:";
+  if (protocol !== "https:" && !local)
+    throw new Error(`${refused}: it must load over https`);
+  return url.href;
 }
 
 async function loadPresenterEngine(url) {
+  const src = requireTrustedPresenterUrl(url);
   await new Promise((resolve, reject) => {
     const script = Object.assign(document.createElement("script"), {
       type: "module",
-      src: url,
+      src,
       onload: resolve,
       onerror: () => reject(new Error(`Presenter failed to load: ${url}`)),
     });
@@ -202,6 +241,8 @@ async function ensureChatbot() {
     (c) => c.name === name && c.status !== "disabled",
   );
   if (existing) return existing.id;
+  // On a deployment this needs the owner's admin cookie, set in Studio; a
+  // visitor's 403 becomes NOT_SET_UP in failMessage().
   const created = await request("/api/chatbots", {
     name,
     custom_instructions: CUSTOM_INSTRUCTIONS,
@@ -237,13 +278,12 @@ const toConnectMessages = (turns) =>
   turns.map(({ role, text }) => ({ role, parts: [{ type: "text", text }] }));
 
 async function askCoach(userText) {
-  const tag = `[role=${state.role} lang=${state.lang} question=${state.q}/${TOTAL_QUESTIONS}]`;
+  const tag = `[role=${state.role} lang=${state.lang} question=${state.questionNumber}/${TOTAL_QUESTIONS}]`;
   state.history.push({ role: "user", text: `${tag} ${userText}` });
   const turn = {
-    q: state.q,
+    questionNumber: state.questionNumber,
     tSend: performance.now(),
     tReply: 0,
-    tAccepted: 0,
     tVoice: 0,
   };
   pendingTurn = turn;
@@ -263,9 +303,8 @@ async function askCoach(userText) {
   appendMessage("assistant", spoken);
   if (parsed.score)
     appendMessage("score", `score ${parsed.score}/5 · ${tone.emotion}`);
-  showMood(tone);
+  showEmotion(tone);
   const result = await presenter.present(spoken, tone);
-  turn.tAccepted = performance.now();
   if (!result?.success)
     console.error(
       `InterviewCoach: present() failed (${result?.code}): ${result?.message ?? ""}`,
@@ -333,7 +372,7 @@ const escapeHtml = (s) =>
   );
 
 // ── presenter events: Ready gate + latency capture ─────────────────────────
-presenter.addEventListener("PRESENTER_STATUS", (/** @type {any} */ e) => {
+presenter.addEventListener("PRESENTER_STATUS", (/** @type {CustomEvent<PresenterStatusEvent>} */ e) => {
   const status = e.detail?.status;
   if (status !== "Ready" && status !== "Failed") return;
   state.stageFailed = status === "Failed";
@@ -367,7 +406,7 @@ const READY_TIMEOUT_MS = 15000;
  */
 const waitForNextReady = () =>
   new Promise((resolve, reject) => {
-    const onStatus = (e) => {
+    const onStatus = (/** @type {CustomEvent<PresenterStatusEvent>} */ e) => {
       const status = e.detail?.status;
       if (status !== "Ready" && status !== "Failed") return;
       clearTimeout(timer);
@@ -420,8 +459,8 @@ setupForm.addEventListener("submit", async (e) => {
     intro.hidden = true;
     room.hidden = false;
     $("#devstats").hidden = false;
-    chatInput.placeholder = UI[state.lang].place;
-    state.q = 0;
+    chatInput.placeholder = UI[state.lang].inputPlaceholder;
+    state.questionNumber = 0;
     state.history = [];
     state.results = [];
     state.turns = [];
@@ -429,7 +468,7 @@ setupForm.addEventListener("submit", async (e) => {
     chatLog.innerHTML = "";
     setProgress();
     const first = await askCoach("START");
-    state.q = 1;
+    state.questionNumber = 1;
     setProgress();
     state.results.push({
       question: first.question,
@@ -470,13 +509,13 @@ chatForm.addEventListener("submit", async (e) => {
     const r = await askCoach(text);
     current.feedback = r.feedback;
     current.score = r.score;
-    if (r.done || state.q >= TOTAL_QUESTIONS) {
-      state.q = TOTAL_QUESTIONS + 1;
+    if (r.done || state.questionNumber >= TOTAL_QUESTIONS) {
+      state.questionNumber = TOTAL_QUESTIONS + 1;
       setProgress();
       finish();
       return;
     }
-    state.q += 1;
+    state.questionNumber += 1;
     setProgress();
     state.results.push({
       question: r.question,
@@ -493,7 +532,7 @@ chatForm.addEventListener("submit", async (e) => {
     console.error(`InterviewCoach: ${err.message}`);
     appendMessage("error", failMessage(err));
   } finally {
-    if (state.q <= TOTAL_QUESTIONS) setAnswering(true);
+    if (state.questionNumber <= TOTAL_QUESTIONS) setAnswering(true);
     updateDevStats();
   }
 });

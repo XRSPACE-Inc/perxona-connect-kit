@@ -16,7 +16,7 @@ interchangeable, and picking the wrong one costs an hour of deleting code:
 |            | `demos/embed/`                            | `demos/studio/`                                                                                                     |
 | ---------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | What it is | the **template** — copy it                | a **tool**, and a reference                                                                                         |
-| `app.js`   | ~170 lines                                | ~1200 lines                                                                                                         |
+| `app.js`   | a few hundred lines                       | well over a thousand lines                                                                                          |
 | Contains   | a fixed target, a chat box, one presenter | catalog pickers, chatbot CRUD, knowledge-file upload, function-tool editor, a model-source switch, a debug timeline |
 | Use it to  | start a new application                   | browse the catalog, create a chatbot, then read it when you need to see how a specific API is called                |
 
@@ -79,6 +79,10 @@ Chatbot CRUD routes let you create and manage Connect chatbots from the sample s
 | `DELETE /api/chatbots/:id/knowledge` | Remove the knowledge file                                                  |
 | `POST /api/chatbots/:id/chat`        | Chat with a chatbot (`{ messages: [...] }`) → `{ id, status, reply_text }` |
 
+On Vercel, and wherever `ADMIN_TOKEN` is set, every route in this table that is not a `GET` or `/chat` needs it (see
+Configuration). One middleware in `server.mjs` enforces that for all of `/api/chatbots`, so a route you add there is covered
+without being listed.
+
 Create and update are forwarded as `multipart/form-data` — send plain JSON from the browser; the proxy handles re-encoding.
 Knowledge uploads accept `.txt`, `.pdf`, `.doc`, `.docx`, `.csv` files encoded as base64 in the JSON body. Processing is
 asynchronous — the upload response's `knowledge.status` is typically still `processing`, and Studio polls
@@ -90,10 +94,12 @@ Tools (function-calling definitions for external APIs) are documented in `public
 
 Zero dependencies, no bundler. The presenter is a Web Component loaded from Perxona's CDN; `app.js` fetches `GET /api/config` on
 load to get `presenterUrl`, dynamically appends a `<script type="module">` for it, then drives `<sv-presenter>` through its JS
-API and listens for its events. `public/index.html` is a landing page linking to each demo under `public/demos/`.
+API and listens for its events. Each `app.js` loads the engine only from a host on its own `ALLOWED_PRESENTER_HOSTS` list (Perxona's
+CDN over https, and `localhost`) and refuses any other; to serve the engine from another CDN, add its exact host to the list.
+`public/index.html` is a landing page linking to each demo under `public/demos/`.
 
 Both demos hold a conversation. They split on **surface** — what the widget looks like live, versus the console you build
-it from. Build from Embed: it is ~170 lines and meant to be copied. Studio is ~1200 lines of pickers, CRUD and a debug
+it from. Build from Embed: it is a few hundred lines and meant to be copied. Studio is well over a thousand lines of pickers, CRUD and a debug
 timeline — a tool for browsing the catalog and creating a chatbot, not a starting point for your own app:
 
 - `demos/embed/` — a product page with an avatar answering questions on it. No catalog and no pickers, and nothing anywhere
@@ -188,11 +194,16 @@ Required (the server exits at startup if any is missing — both keys are needed
   the catalog, generate presentations and mint speech tokens (the last two bill the organization); it cannot reach the
   chatbot routes, publish avatars, or read the organization's credit/billing usage (`GET /api/credit` is Secret-key only
   upstream). Note that this describes the _keys_, not this
-  server: the `/api/*` routes have no request-layer authorization, so anything the secret key can do is reachable by anyone
-  who can reach this server. Put your own authorization in front of them before running it anywhere but `localhost`.
+  server: apart from `ADMIN_TOKEN` below, the `/api/*` routes have no request-layer authorization, so anything else the
+  secret key can do is reachable by anyone who can reach this server. Put your own authorization in front of them before
+  running it anywhere but `localhost`.
 
 On Vercel (the platform sets `VERCEL`), `PERXONA_API_BASE_URL` defaults to `https://console.perxona.ai/asia` and
-`PRESENTER_URL` to the engine of that region, because the Deploy Button only asks for the two keys. There `server.mjs` only
+`PRESENTER_URL` to the engine of that region, because the Deploy Button only asks for the two keys and `ADMIN_TOKEN`.
+There, and anywhere `ADMIN_TOKEN` is set, the routes that change data (create, edit or delete a chatbot, upload or remove
+a knowledge file) answer `403` unless the browser holds the cookie `POST /api/admin/session` sets for the right
+`ADMIN_TOKEN` (at least 32 characters); Studio asks for it when refused. Reads and chat stay public. Running locally
+without `ADMIN_TOKEN` nothing is checked. On Vercel `server.mjs` also only
 exports `app` (no `app.listen`, no startup probes) and answers `/` itself, since Vercel serves `public/` from its CDN. See
 README "Deploy to Vercel".
 
@@ -228,6 +239,7 @@ like one of these:
 `{"code": 1003, "details": "Subscription status is not valid for org_id: ..."}` — the `details` field is what tells the two
 apart. A third, separate case — **no subscription record for the org at all** — fails with HTTP `403` and
 `{"code": 14005, "details": "No active subscription found for org_id: ..."}` instead; both demos treat all three the same
-way (see the `demos/embed/` bullet above). Top up or upgrade via
-**Subscription** in [Perxona Console](https://console.perxona.ai/asia) (use the region matching your account). See the full
+way (see the `demos/embed/` bullet above). **Subscription** in
+[Perxona Console](https://console.perxona.ai/asia) (use the region matching your account) shows the usage and how to add
+credits or change the plan. See the full
 notice in [`README.md`](README.md#usage-and-subscription).

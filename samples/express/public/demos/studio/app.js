@@ -20,20 +20,45 @@
 
 // ── Presenter engine bootstrap ───────────────────────────────────────────────
 
+// The engine runs with this page's full rights: Perxona's CDN over https, or
+// a build you serve locally. Your own CDN? Add its exact host to this list.
+// Going live? Drop ...LOCAL_HOSTS, so the page never runs code from a
+// visitor's own machine.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const ALLOWED_PRESENTER_HOSTS = new Set(["cdn.perxona.ai", ...LOCAL_HOSTS]);
+
+/**
+ * The presenter URL, resolved; throws unless it may load the engine.
+ * @param {string} raw
+ * @returns {string}
+ */
+function requireTrustedPresenterUrl(raw) {
+  const url = new URL(raw, document.baseURI);
+  const { hostname, protocol } = url;
+  const refused = `Refusing the presenter engine from ${protocol}//${hostname}`;
+  if (!ALLOWED_PRESENTER_HOSTS.has(hostname))
+    throw new Error(
+      `${refused}: add its host to ALLOWED_PRESENTER_HOSTS in app.js`,
+    );
+  const local = LOCAL_HOSTS.has(hostname) && protocol === "http:";
+  if (protocol !== "https:" && !local)
+    throw new Error(`${refused}: it must load over https`);
+  return url.href;
+}
+
 /**
  * Dynamically inject the presenter engine <script>. Resolved from the server's
  * PRESENTER_URL env var (GET /api/config → presenterUrl) so the same static
- * build can target any CDN by changing the env var alone.
+ * build can target any CDN on ALLOWED_PRESENTER_HOSTS by changing the env var alone.
  * @param {string} presenterUrl
  * @returns {Promise<void>}
  */
 async function loadPresenterEngine(presenterUrl) {
-  // DEMO-ONLY: presenterUrl is trusted without host validation. A production
-  // integration should verify presenterUrl against a known CDN allowlist.
+  const src = requireTrustedPresenterUrl(presenterUrl);
   await new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.type = "module";
-    script.src = presenterUrl;
+    script.src = src;
     script.onload = resolve;
     script.onerror = () =>
       reject(new Error(`Failed to load presenter engine from ${presenterUrl}`));
@@ -252,6 +277,7 @@ const debugClearBtn = /** @type {HTMLButtonElement} */ (
 
 /** @typedef {import('@perxona/presenter-types').PerformanceStateEvent} PerformanceStateEvent */
 /** @typedef {import('@perxona/presenter-types').PlayingSpeechTextEvent} PlayingSpeechTextEvent */
+/** @typedef {import('@perxona/presenter-types').PresenterStatusEvent} PresenterStatusEvent */
 
 /** @type {HTMLElement & import('@perxona/presenter-types').IPresentationWidget} */
 const presenter = document.querySelector("sv-presenter");
@@ -318,11 +344,77 @@ let knowledgePolledFileName = null;
 /**
  * Thin fetch wrapper for JSON APIs. Throws a structured error on non-2xx.
  * 204 No Content resolves to null.
+ *
+ * A change refused for want of the admin token asks for it once and then
+ * retries; see signInAsAdmin(). Running locally without ADMIN_TOKEN the server
+ * never refuses, so this never shows.
  * @param {string} path
  * @param {{ method?: string, body?: object }} [opts]
  * @returns {Promise<any>}
  */
-async function request(path, { method = "GET", body } = {}) {
+async function request(path, opts) {
+  try {
+    return await requestOnce(path, opts);
+  } catch (err) {
+    if (err.data?.code !== "admin_token_required") throw err;
+    if (!(await signInAsAdmin())) throw err;
+    return requestOnce(path, opts);
+  }
+}
+
+const adminDialog = /** @type {HTMLDialogElement} */ (
+  document.getElementById("admin-dialog")
+);
+const adminTokenInput = /** @type {HTMLInputElement} */ (
+  document.getElementById("admin-token-input")
+);
+const adminTokenError = document.getElementById("admin-token-error");
+/** The sign-in in progress, shared by every request refused meanwhile. */
+let adminSignIn = null;
+
+/**
+ * Ask for ADMIN_TOKEN until the server accepts it or the user cancels. The
+ * server answers with an HttpOnly cookie, so the token is not kept here.
+ * @returns {Promise<boolean>} whether the browser now holds the admin cookie
+ */
+function signInAsAdmin() {
+  adminSignIn ??= (async () => {
+    adminTokenError.hidden = true;
+    for (;;) {
+      adminTokenInput.value = "";
+      // Escape closes without a button, leaving the previous returnValue.
+      adminDialog.returnValue = "";
+      adminDialog.showModal();
+      await new Promise((resolve) =>
+        adminDialog.addEventListener("close", resolve, { once: true }),
+      );
+      if (adminDialog.returnValue !== "ok") return false;
+      try {
+        await requestOnce("/api/admin/session", {
+          method: "POST",
+          body: { token: adminTokenInput.value },
+        });
+        return true;
+      } catch (err) {
+        adminTokenError.textContent = err.message;
+        adminTokenError.hidden = false;
+      }
+    }
+  })().finally(() => {
+    adminTokenInput.value = "";
+    adminSignIn = null;
+  });
+  return adminSignIn;
+}
+
+/**
+ * One request, never followed by the admin sign-in: what request() wraps,
+ * and what the sign-in itself uses.
+ * @param {string} path
+ * @param {{ method?: string, body?: object }} [opts]
+ * @returns {Promise<any>}
+ */
+async function requestOnce(path, { method = "GET", body } = {}) {
   const res = await fetch(path, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -380,7 +472,7 @@ async function refreshCredit() {
     if (credit.is_quota_exceeded) {
       creditUsageSummary.classList.add("exhausted");
       creditUsageSummary.textContent = `${credit.used_credit_points} / ${credit.total_credit_points} used — quota exhausted`;
-      creditStatus.textContent = `Out of credit. Top up or upgrade at ${appConfig.subscriptionUrl}`;
+      creditStatus.textContent = `Out of credit. See how to add credits or change the plan at ${appConfig.subscriptionUrl}`;
     } else {
       creditUsageSummary.classList.remove("exhausted");
       const periodEnd = new Date(credit.period_end).toLocaleString();
@@ -530,7 +622,7 @@ const STATUS_LABELS = {
   Failed: "Failed",
 };
 
-presenter.addEventListener("PRESENTER_STATUS", (/** @type {any} */ e) => {
+presenter.addEventListener("PRESENTER_STATUS", (/** @type {CustomEvent<PresenterStatusEvent>} */ e) => {
   const { status, message } = e.detail;
   setStatus(
     status === "Failed" && message
