@@ -1640,14 +1640,14 @@ function fileToBase64(file) {
 
 // Show selected file name next to the file picker, rejecting oversized files
 // here so the user is not made to wait for a base64 upload the server refuses.
+// The rejection is shown in the filename slot, where the user is looking.
 botKnowledgeFileInput.addEventListener("change", () => {
   const file = botKnowledgeFileInput.files[0];
-  if (file && file.size > KNOWLEDGE_MAX_FILE_BYTES) {
+  const tooLarge = Boolean(file && file.size > KNOWLEDGE_MAX_FILE_BYTES);
+  botKnowledgeFilename.classList.toggle("knowledge-filename--error", tooLarge);
+  if (tooLarge) {
     botKnowledgeFileInput.value = "";
-    botKnowledgeFilename.textContent = "";
-    setBotStatus(
-      `"${file.name}" is too large. Maximum size is ${KNOWLEDGE_MAX_FILE_BYTES / (1024 * 1024)} MB.`,
-    );
+    botKnowledgeFilename.textContent = `"${file.name}" is too large. Maximum size is ${KNOWLEDGE_MAX_FILE_BYTES / (1024 * 1024)} MB.`;
     return;
   }
   botKnowledgeFilename.textContent = file ? file.name : "";
