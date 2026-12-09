@@ -653,6 +653,12 @@ details[open] summary::before {
   min-width: 0;
 }
 
+/* A rejected pick: the whole message wraps instead of being cut off. */
+.knowledge-filename--error {
+  color: #f87171;
+  white-space: normal;
+}
+
 /* Knowledge status badge */
 .knowledge-badge {
   font-size: 0.68rem;
