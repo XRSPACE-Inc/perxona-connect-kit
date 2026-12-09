@@ -37,8 +37,10 @@ Connect API は Connect Kit
 Connect Kit 登録ユーザーは基本的に Perxona Console の
 `Free Plan`
 ユーザーとして扱われます。組織の credits
-を使い切った場合、**またはサブスクリプション自体が無効になっている場合**、従量制の呼び出し——現時点では
-`POST /api/chatbots/:id/chat`（チャットボットの会話）——が同じ HTTP `400` と
+を使い切った場合、**またはサブスクリプション自体が無効になっている場合**、従量制の呼び出し——チャットボットの会話（`POST /api/chatbots/:id/chat`）とプレゼンテーション生成（`POST /presentation`
+と `POST /motion-suggestion`。`<sv-presenter>`
+が発話のたびに呼び出します）——が同じ HTTP
+`400` と
 `code: 1003`
 で失敗し、以下のいずれかのようなレスポンスを返します：
 
@@ -60,12 +62,14 @@ HTTP `403` と `code: 14005`
 ```
 
 非従量制の呼び出し（カタログ参照、チャットボット
-CRUD、プレゼンテーション）は**影響を受けません**。
+CRUD、音声トークン）は**影響を受けません**。
 
-現在の利用量の確認やクレジットの追加は、
+現在の利用量の確認は、
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
 にサインインしてください（アカウントのリージョンに対応する
-URL をご利用ください）。Connect API
+URL
+をご利用ください）。クレジットの追加やプランの変更方法も同じページで確認できます。Connect
+API
 上で独自のアプリケーションを構築している場合は、レスポンスの
 `code: 1003` と `code: 14005`
 を検出してユーザーにわかりやすいメッセージを表示することをお勧めします——このキットのサンプルデモは

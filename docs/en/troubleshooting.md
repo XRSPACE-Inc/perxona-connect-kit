@@ -101,15 +101,17 @@ credits have been exhausted, **or** its
 subscription itself is no longer active (check the
 `details` field to tell which) — it is
 **not** a bad credential or a server error. Only
-metered calls (chatbot conversations via
-`POST /api/chatbots/:id/chat`) are affected;
-catalog lookups, chatbot CRUD, and presentation calls continue
-to work. Sign in to
+metered calls are affected: chatbot conversations via
+`POST /api/chatbots/:id/chat`, and presentation
+generation (`POST /presentation` and
+`POST /motion-suggestion`), so the presenter stops
+speaking too; catalog lookups, chatbot CRUD, and speech tokens
+continue to work. Sign in to
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
-(use the region matching your account) to review your usage
-and top up credits, or your plan status. A
-`403` (not `400`) from this same chat
-endpoint is a different error —
+(use the region matching your account) to review your usage or
+your plan status, and to see how to add credits or change your
+plan. A `403` (not `400`) from this same
+chat endpoint is a different error —
 `SUBSCRIPTION_NOT_ACTIVE` (`code: 14005`), meaning the organization has no subscription context at
 all — not a bad credential either, despite the status code;
 the fix is the same sign-in and Subscription check

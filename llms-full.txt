@@ -610,9 +610,11 @@ const onGeminiMessage = ({ serverContent: content }) => {
 | `setCameraOrbit(orbit | null)` | Place the camera freely around the avatar, overriding `updateCameraAngle` and `updateCameraFOV`. Pass `null` to return to the default framing; a later `updateCameraAngle` or `updateCameraFOV` call does the same. `orbit`:  - `target` (required): what the camera   circles — a bone such as   `{ bone: 'head' }`, which the camera   keeps following as the avatar moves, or a fixed   point `{ point: [x, y, z] }` in metres,   with the avatar at the origin facing +Z. - `distance`, `yaw`,   `pitch`: how far from the target, in   metres, and the angle around and above it, in   degrees. - `lookAt`: what the camera faces, given   like `target`; defaults to   `target`. - `screenOffset`, `fov`,   `roll`: optional fine-tuning of the shot.  Bone names are VRM humanoid bone names, such as `hips`, `head` or `leftHand`. Example: `presenter.setCameraOrbit({ target: { bone: 'head' }, distance: 0.8, yaw: 30 })`. |
 | `getCameraOrbit()` | The current orbit, or `null` when the camera is on the default framing. Read it to adjust the shot from where it is, such as turning `yaw` a little further. |
 | `getBoneTransform(bone)` | A bone's current position, `{ position: [x, y, z] }`, in the same coordinates as `setCameraOrbit` — for example, to aim the camera at the midpoint between both hands. Returns `null` if the avatar is not loaded yet or has no such bone. To keep the camera on a bone, pass the bone to `setCameraOrbit` instead of reading its position every frame. |
-| `setExpressionWeight(name, weight)` | Sets how strongly an expression shows, from 0 (off) to 1 (full). Use a VRM preset name such as `happy`, `sad`, `aa` or `blink`, or any other expression the avatar has.  Once any expression is above 0, you control the whole face and its animation no longer moves it. Set everything back to 0 and the animation takes over again. Blinking is the exception: the avatar keeps blinking as usual until you set a blink yourself.  Lip sync still plays on top while the avatar speaks. The eyes work the same way: setting `lookUp`, `lookDown`, `lookLeft` or `lookRight` sets where the avatar looks, but the avatar mostly looks at the camera, so your gaze shows only some of the time. Changing the avatar clears every weight. Example: `presenter.setExpressionWeight('happy', 0.8)` |
-| `getExpressionWeight(name)` | Returns the weight you last set for this expression, or 0 if you haven't set it. This is your setting, not necessarily what the face shows right now (while the avatar speaks, for example). Returns `null` if the presenter isn't ready yet or the avatar doesn't have this expression. |
-| `resetExpressionWeights()` | Sets every expression back to 0 and returns the face to its animation. |
+| `setExpressionWeight(name, weight)` | Sets how strongly an expression shows, from 0 (off) to 1 (full). Use a VRM preset name such as `happy`, `sad`, `aa` or `blink`, or any other expression the avatar has.  The weight shows on the parts of the face you set to `manual` with `setFacePartControl`. Changing the avatar clears every weight. Example: `presenter.setExpressionWeight('happy', 0.8)` |
+| `getExpressionWeight(name)` | Returns the weight you last set for this expression, or 0 if you haven't set it. Returns `null` if the presenter isn't ready yet or the avatar doesn't have this expression. |
+| `resetExpressionWeights()` | Sets every expression back to 0. |
+| `setFacePartControl(part, control)` | Sets who controls one part of the face: `mouth`, `blink`, `gaze` or `emotion`. With `auto` (the default) the presenter controls it; with `manual` you control it yourself through `setExpressionWeight`, on avatars that support expressions. Example: `presenter.setFacePartControl('mouth', 'manual')` |
+| `getFacePartControl(part)` | Returns the control you last set for this part, or `auto` if you haven't. Returns `null` if the presenter isn't ready yet. |
 
 #### Events
 
@@ -695,11 +697,11 @@ API rejects `X-Connect-Key` and
 Connect Kit sign-ups are treated as Perxona Console
 `Free Plan` users by default. If that
 organization's credits are exhausted,
-**or its subscription itself is no longer active**, metered calls — currently
-`POST /api/chatbots/:id/chat` (chatbot
-conversations) — fail with the same HTTP
-`400` and `code: 1003`, with a body
-like one of these:
+**or its subscription itself is no longer active**, metered calls — chatbot conversations (`POST /api/chatbots/:id/chat`) and presentation generation (`POST /presentation`
+and `POST /motion-suggestion`, which
+`<sv-presenter>` calls for every line it
+speaks) — fail with the same HTTP `400` and
+`code: 1003`, with a body like one of these:
 
 ```
 {"code": 1003, "details": "credit_points exhausted for org_id: ..."}
@@ -717,12 +719,13 @@ the organization at all — fails with HTTP
 {"code": 14005, "details": "No active subscription found for org_id: ..."}
 ```
 
-Non-metered calls (catalog lookups, chatbot CRUD,
-presentation) are **not** affected.
+Non-metered calls (catalog lookups, chatbot CRUD, speech
+tokens) are **not** affected.
 
-To check your current usage or top up credits, sign in to
+To check your current usage, sign in to
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
-(use the region matching your account). If you are building
+(use the region matching your account); that page also shows
+how to add credits or change your plan. If you are building
 your own app on top of the Connect API, consider detecting
 `code: 1003` and `code: 14005` in the
 response and showing your users a friendly message — the
@@ -2254,15 +2257,17 @@ credits have been exhausted, **or** its
 subscription itself is no longer active (check the
 `details` field to tell which) — it is
 **not** a bad credential or a server error. Only
-metered calls (chatbot conversations via
-`POST /api/chatbots/:id/chat`) are affected;
-catalog lookups, chatbot CRUD, and presentation calls continue
-to work. Sign in to
+metered calls are affected: chatbot conversations via
+`POST /api/chatbots/:id/chat`, and presentation
+generation (`POST /presentation` and
+`POST /motion-suggestion`), so the presenter stops
+speaking too; catalog lookups, chatbot CRUD, and speech tokens
+continue to work. Sign in to
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
-(use the region matching your account) to review your usage
-and top up credits, or your plan status. A
-`403` (not `400`) from this same chat
-endpoint is a different error —
+(use the region matching your account) to review your usage or
+your plan status, and to see how to add credits or change your
+plan. A `403` (not `400`) from this same
+chat endpoint is a different error —
 `SUBSCRIPTION_NOT_ACTIVE` (`code: 14005`), meaning the organization has no subscription context at
 all — not a bad credential either, despite the status code;
 the fix is the same sign-in and Subscription check

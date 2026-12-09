@@ -34,10 +34,13 @@ URL，例如
 
 Connect Kit 註冊使用者原則上會被視為 Perxona Console 的
 `Free Plan` 使用者。若組織 credits
-用量耗盡，**或訂閱本身已經失效**，計量型呼叫——目前是
-`POST /api/chatbots/:id/chat`（chatbot
-對話）——都會回傳同樣的 HTTP `400` 與
-`code: 1003`，body 可能長這樣：
+用量耗盡，**或訂閱本身已經失效**，計量型呼叫——chatbot
+對話（`POST /api/chatbots/:id/chat`）與
+presentation 產生（`POST /presentation` 與
+`POST /motion-suggestion`，`<sv-presenter>`
+每說一句話都會呼叫）——都會回傳同樣的 HTTP
+`400` 與 `code: 1003`，body
+可能長這樣：
 
 ```
 {"code": 1003, "details": "credit_points exhausted for org_id: ..."}
@@ -55,12 +58,12 @@ HTTP
 {"code": 14005, "details": "No active subscription found for org_id: ..."}
 ```
 
-非計量型呼叫（catalog 查詢、chatbot
-CRUD、presentation）**不受影響**。
+非計量型呼叫（catalog 查詢、chatbot CRUD、語音
+token）**不受影響**。
 
-如需查看目前用量或加值，請登入
-[Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)（請使用你帳號所在區域的網址）。如果你正在 Connect API
-上開發自己的應用程式，建議偵測回應中的
+如需查看目前用量，請登入
+[Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)（請使用你帳號所在區域的網址），該頁也會說明如何增加額度或調整方案。如果你正在
+Connect API 上開發自己的應用程式，建議偵測回應中的
 `code: 1003` 與
 `code: 14005` 並顯示友善的提示訊息——本套件的
 sample demo 針對 `1003` 示範了這個做法，`14005`

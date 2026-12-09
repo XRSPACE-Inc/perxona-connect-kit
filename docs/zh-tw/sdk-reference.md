@@ -341,9 +341,11 @@ const onGeminiMessage = ({ serverContent: content }) => {
 | `setCameraOrbit(orbit | null)` | 自由擺放 avatar 周圍的鏡頭，取代 `updateCameraAngle` 與 `updateCameraFOV` 的取景。傳入 `null` 即回到預設取景；之後再呼叫 `updateCameraAngle` 或 `updateCameraFOV` 也會解除 orbit、回到預設取景。`orbit`：  - `target`（必填）：鏡頭環繞的對象——可以是骨頭，例如   `{ bone: 'head' }`，鏡頭會隨 avatar   的動作持續跟著它；也可以是固定點   `{ point: [x, y, z] }`，單位為公尺，avatar 位於原點、面向 +Z。 - `distance`、`yaw`、`pitch`：與目標的距離（公尺），以及繞目標、高於目標的角度（度）。 - `lookAt`：鏡頭朝向的對象，寫法與   `target` 相同，預設為   `target`。 - `screenOffset`、`fov`、`roll`：選填，用來微調畫面。  骨頭名稱使用 VRM humanoid 的命名，例如 `hips`、`head`、`leftHand`。範例：`presenter.setCameraOrbit({ target: { bone: 'head' }, distance: 0.8, yaw: 30 })`。 |
 | `getCameraOrbit()` | 目前的 orbit；鏡頭在預設取景時回傳 `null`。可以讀出來再微調，例如把 `yaw` 再轉一點。 |
 | `getBoneTransform(bone)` | 骨頭目前的位置 `{ position: [x, y, z] }`，座標系與 `setCameraOrbit` 相同——例如要讓鏡頭對準兩手之間的中點時使用。avatar 尚未載入或沒有這根骨頭時回傳 `null`。若要讓鏡頭跟著骨頭，請把骨頭直接傳給 `setCameraOrbit`，不要每一幀讀位置再設定。 |
-| `setExpressionWeight(name, weight)` | 設定表情的強度，0 是不顯示，1 是完全顯示。名稱可以用 VRM 的 preset，例如 `happy`、`sad`、`aa`、`blink`，也可以用 avatar 本身的其他表情。  只要有一個表情大於 0，整張臉就由你控制，動畫不會再帶動臉部；全部設回 0，臉部就回到動畫。眨眼例外：在你自己設定眨眼之前，avatar 會照常眨眼。  avatar 說話時，對嘴仍會疊在上面。視線也是一樣：設定 `lookUp`、`lookDown`、`lookLeft`、`lookRight` 可以設定眼睛看的方向，但 avatar 的視線主要會看向鏡頭，所以你設定的視線不一定看得出來。換 avatar 時，所有設定都會清除。 範例：`presenter.setExpressionWeight('happy', 0.8)` |
-| `getExpressionWeight(name)` | 回傳你最後一次為這個表情設定的值，沒設定過就是 0。這是你設定的值，不一定是臉上現在的樣子（例如說話時）。presenter 還沒準備好，或 avatar 沒有這個表情時，回傳 `null`。 |
-| `resetExpressionWeights()` | 把所有表情設回 0，臉部回到動畫。 |
+| `setExpressionWeight(name, weight)` | 設定表情的強度，0 是不顯示，1 是完全顯示。名稱可以用 VRM 的 preset，例如 `happy`、`sad`、`aa`、`blink`，也可以用 avatar 本身的其他表情。  設定的值會顯示在你用 `setFacePartControl` 設為 `manual` 的臉部部位。換 avatar 時，所有設定的值都會清除。 範例：`presenter.setExpressionWeight('happy', 0.8)` |
+| `getExpressionWeight(name)` | 回傳你最後一次為這個表情設定的值，沒設定過就是 0。presenter 還沒準備好，或 avatar 沒有這個表情時，回傳 `null`。 |
+| `resetExpressionWeights()` | 把所有表情設回 0。 |
+| `setFacePartControl(part, control)` | 設定臉部某個部位由誰控制：`mouth`、`blink`、`gaze` 或 `emotion`。`auto`（預設）由 presenter 控制；`manual` 則由你透過 `setExpressionWeight` 控制（需 avatar 支援表情）。 範例：`presenter.setFacePartControl('mouth', 'manual')` |
+| `getFacePartControl(part)` | 回傳你最後一次為這個部位設定的值，沒設定過就是 `auto`。presenter 還沒準備好時，回傳 `null`。 |
 
 #### 事件
 
