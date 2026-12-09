@@ -81,14 +81,15 @@ Avatar 出現但不說話
 錯誤碼 `1003` 表示你的組織 credits
 已經用完，**或是**訂閱本身已經失效（看
 `details`
-欄位可以分辨是哪一種）——這**不是**金鑰問題，也不是伺服器錯誤。只有計量型呼叫（透過
-`POST /api/chatbots/:id/chat` 的 chatbot
-對話）會受影響；catalog 查詢、chatbot CRUD、presentation
-呼叫照常運作。請登入
+欄位可以分辨是哪一種）——這**不是**金鑰問題，也不是伺服器錯誤。只有計量型呼叫會受影響：透過
+`POST /api/chatbots/:id/chat` 的 chatbot 對話，以及
+presentation 產生（`POST /presentation` 與
+`POST /motion-suggestion`），所以 presenter
+也會停止說話；catalog 查詢、chatbot CRUD、語音 token
+照常運作。請登入
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
-（請使用你帳號所在區域的網址）查看用量、加值，或確認方案狀態。同一個
-chat endpoint 若回傳的是
-`403`（不是
+（請使用你帳號所在區域的網址）查看用量、確認方案狀態，以及如何增加額度或調整方案。同一個
+chat endpoint 若回傳的是 `403`（不是
 `400`），則是另一種錯誤——`SUBSCRIPTION_NOT_ACTIVE`（`code: 14005`），代表這個組織完全沒有訂閱
 context——即使狀態碼看起來像金鑰問題，這也**不是**金鑰問題，處理方式一樣是登入上面的
 Console 檢查 Subscription。

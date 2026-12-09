@@ -41,11 +41,11 @@ API rejects `X-Connect-Key` and
 Connect Kit sign-ups are treated as Perxona Console
 `Free Plan` users by default. If that
 organization's credits are exhausted,
-**or its subscription itself is no longer active**, metered calls — currently
-`POST /api/chatbots/:id/chat` (chatbot
-conversations) — fail with the same HTTP
-`400` and `code: 1003`, with a body
-like one of these:
+**or its subscription itself is no longer active**, metered calls — chatbot conversations (`POST /api/chatbots/:id/chat`) and presentation generation (`POST /presentation`
+and `POST /motion-suggestion`, which
+`<sv-presenter>` calls for every line it
+speaks) — fail with the same HTTP `400` and
+`code: 1003`, with a body like one of these:
 
 ```
 {"code": 1003, "details": "credit_points exhausted for org_id: ..."}
@@ -63,12 +63,13 @@ the organization at all — fails with HTTP
 {"code": 14005, "details": "No active subscription found for org_id: ..."}
 ```
 
-Non-metered calls (catalog lookups, chatbot CRUD,
-presentation) are **not** affected.
+Non-metered calls (catalog lookups, chatbot CRUD, speech
+tokens) are **not** affected.
 
-To check your current usage or top up credits, sign in to
+To check your current usage, sign in to
 [Perxona Console → Subscription](https://console.perxona.ai/asia/organization/subscription/)
-(use the region matching your account). If you are building
+(use the region matching your account); that page also shows
+how to add credits or change your plan. If you are building
 your own app on top of the Connect API, consider detecting
 `code: 1003` and `code: 14005` in the
 response and showing your users a friendly message — the

@@ -350,9 +350,11 @@ const onGeminiMessage = ({ serverContent: content }) => {
 | `setCameraOrbit(orbit | null)` | アバターの周りにカメラを自由に配置し、`updateCameraAngle` と `updateCameraFOV` のフレーミングを上書きします。`null` を渡すとデフォルトのフレーミングに戻ります。その後に `updateCameraAngle` または `updateCameraFOV` を呼んだ場合も orbit は解除され、デフォルトのフレーミングに戻ります。`orbit`：  - `target`（必須）：カメラが周回する対象——`{ bone: 'head' }`   のようなボーン（アバターの動きに合わせて追従し続けます）、または固定点   `{ point: [x, y, z] }`（メートル単位、アバターは原点で +Z   を向いています）。 - `distance`、`yaw`、`pitch`：ターゲットからの距離（メートル）と、ターゲット周り・上方向の角度（度）。 - `lookAt`：カメラが向く対象。書き方は   `target` と同じで、デフォルトは   `target`。 - `screenOffset`、`fov`、`roll`：任意。ショットの微調整に使います。  ボーン名は VRM humanoid の名前を使います（`hips`、`head`、`leftHand` など）。例：`presenter.setCameraOrbit({ target: { bone: 'head' }, distance: 0.8, yaw: 30 })`。 |
 | `getCameraOrbit()` | 現在の orbit を返します。カメラがデフォルトのフレーミングのときは `null`。今のショットを少し調整したいとき（`yaw` をもう少し回すなど）に読み取って使います。 |
 | `getBoneTransform(bone)` | ボーンの現在位置 `{ position: [x, y, z] }` を返します。座標系は `setCameraOrbit` と同じです——両手の中間点にカメラを向けたいときなどに使います。アバターが未読み込み、またはそのボーンがない場合は `null`。カメラをボーンに追従させたいときは、毎フレーム位置を読むのではなく、ボーンを `setCameraOrbit` に直接渡してください。 |
-| `setExpressionWeight(name, weight)` | 表情の強さを 0（表示しない）から 1（最大）で設定します。名前には `happy`、`sad`、`aa`、`blink` などの VRM プリセット名か、アバターが持つほかの表情名を使えます。  どれか 1 つでも 0 より大きくすると、顔全体があなたの設定どおりになり、アニメーションは顔を動かさなくなります。すべて 0 に戻すと、アニメーションに戻ります。ただしまばたきは別で、自分でまばたきを設定するまでは、いつもどおりまばたきします。  話している間は、その上に口パクが表示されます。視線も同じで、`lookUp`、`lookDown`、`lookLeft`、`lookRight` で目の向きを設定できますが、アバターの視線は主にカメラに向くため、設定した視線がいつも見えるとは限りません。アバターを変えると、設定はすべてクリアされます。 例：`presenter.setExpressionWeight('happy', 0.8)` |
-| `getExpressionWeight(name)` | この表情に最後に設定した値を返します。設定していなければ 0 です。返るのは設定した値で、顔に今表示されている状態（話している間など）とは限りません。presenter の準備がまだの場合や、アバターにその表情がない場合は `null` を返します。 |
-| `resetExpressionWeights()` | すべての表情を 0 に戻し、顔をアニメーションに戻します。 |
+| `setExpressionWeight(name, weight)` | 表情の強さを 0（表示しない）から 1（最大）で設定します。名前には `happy`、`sad`、`aa`、`blink` などの VRM プリセット名か、アバターが持つほかの表情名を使えます。  設定した値は、`setFacePartControl` で `manual` にした顔のパーツに表示されます。アバターを変えると、設定した値はすべてクリアされます。 例：`presenter.setExpressionWeight('happy', 0.8)` |
+| `getExpressionWeight(name)` | この表情に最後に設定した値を返します。設定していなければ 0 です。presenter の準備がまだの場合や、アバターにその表情がない場合は `null` を返します。 |
+| `resetExpressionWeights()` | すべての表情を 0 に戻します。 |
+| `setFacePartControl(part, control)` | 顔のパーツを誰が制御するかを設定します：`mouth`、`blink`、`gaze`、`emotion`。`auto`（既定）は presenter が制御し、`manual` は `setExpressionWeight` であなたが制御します（表情に対応したアバターのみ）。 例：`presenter.setFacePartControl('mouth', 'manual')` |
+| `getFacePartControl(part)` | このパーツに最後に設定した値を返します。設定していなければ `auto` です。presenter の準備がまだの場合は `null` を返します。 |
 
 #### イベント
 
