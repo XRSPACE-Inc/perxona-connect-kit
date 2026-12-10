@@ -9,6 +9,7 @@
 | `PERXONA_API_BASE_URL` | ✅ | — | 區域專屬的 Connect API 基底 URL。向 Perxona 聯絡人取得。 |
 | `PERXONA_CONNECT_SECRET_KEY` | ✅ | — | Secret Connect API 金鑰。伺服器每次呼叫上游都帶著它，絕不下放瀏覽器。**允許網域請留空**——伺服器不會送出 `Origin`，設了網域限制會讓每次呼叫都被拒絕。 |
 | `PERXONA_CONNECT_PUBLISHABLE_KEY` | ✅ | — | Publishable Connect API 金鑰。經 `GET /api/connect-key` 送給瀏覽器並交給 presenter。可讀取 catalog、產生 presentation、發放語音 token（後兩者會對組織計費）；碰不到 chatbot 路由。 |
+| `ADMIN_TOKEN` | Vercel 上必填 | — | 解鎖建立、編輯、刪除 chatbot 與 knowledge file，在 Studio 輸入一次即可。至少 32 字元的隨機值。太短的話，這些路由一律回 `403`；沒設的話，Vercel 上一律回 `403`，其他環境則不檢查。見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。 |
 | `PORT` | — | `8083` | 伺服器監聽的連接埠。 |
 | `PRESENTER_URL` | — | `https://cdn.perxona.ai/prod/connect/latest/widget/entry/presenter.js` | Presenter 引擎 CDN URL。預設值不分 region；要指定 region 就設成 `https://cdn.perxona.ai/{eu,asia}/prod/connect/latest/widget/entry/presenter.js`，或填 Perxona 聯絡人提供的 URL。 |
 | `LLM_API_KEY` | — | — | 設定以啟用聊天面板。支援任何 OpenAI 相容金鑰，包括透過 `LLM_BASE_URL` 的本地 Ollama。 |

@@ -112,23 +112,47 @@ conversations — each reply is piped straight into
 
 ⚠️
 
-**Demo auth only.** Every browser visitor shares
-one upstream Connect identity (the two keys in
-`.env`), and the `/api/*` routes carry
-**no request-layer authorization at all** — so
-anyone who can reach this server can do everything the secret
-key can, without ever holding it. Splitting the credential
-stops the key from leaking into a browser; it does not stop
-the capability from being reachable through the proxy. Fine
-for demos and hackathons — not a production multi-tenant
-design.
+**Demo auth only.** Every browser visitor
+shares one upstream Connect identity (the two keys in
+`.env`).
+
+- **No `ADMIN_TOKEN`, not on Vercel:**
+  the `/api/*` routes carry
+  **no request-layer authorization** — anyone
+  who can reach this server can do everything the secret key
+  can. Set `ADMIN_TOKEN` before putting it on any
+  public host.
+- **On Vercel, or with
+  `ADMIN_TOKEN` set:**
+  every request under `/api/chatbots` except
+  reads (`GET`) and
+  `POST /api/chatbots/:id/chat` needs the token —
+  that is, creating, editing and deleting chatbots and
+  knowledge files. The admin session cookie is
+  `Secure`, so serve the sample over HTTPS (or
+  use `localhost`). A token shorter than 32
+  characters refuses every change.
+- **Always:** reads and chat stay public —
+  anyone can talk to your chatbots on your credits and read
+  the avatar, scene and voice catalogs, your organization's
+  credit/billing usage and each chatbot's system
+  instructions. If `LLM_API_KEY` is set, anyone
+  can also spend it through `POST /api/chat`.
+
+Splitting the credential stops the key from leaking into a
+browser, not the capability from being reachable through the
+proxy. Fine for demos and hackathons — not a production
+multi-tenant design. Status codes and the admin session
+cookie are in the sample's
+[README](https://github.com/XRSPACE-Inc/perxona-connect-kit/blob/main/samples/express/README.md#deploy-to-vercel).
 
 1. The server reads
    `PERXONA_CONNECT_SECRET_KEY` and
    `PERXONA_CONNECT_PUBLISHABLE_KEY` from
    `.env`, and refuses to start unless both are set.
 2. Every upstream call carries the **secret** key as
-   an `X-Connect-Key` header. There is no login step.
+   an `X-Connect-Key` header. No login to Connect is
+   involved.
 3. The browser calls `GET /api/connect-key` — the
    server returns the **publishable** key. The
    secret key is never served on any route.

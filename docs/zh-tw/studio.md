@@ -29,7 +29,10 @@ Perxona 託管的 Connect chatbot，或你自己的
    **+ New Chatbot**，輸入名稱和可選的系統指令，點擊
    **Save**。Chatbot 透過
    `POST /api/chatbots`
-   建立並立即選取。若要編輯或刪除現有
+   建立並立即選取。在強制 `ADMIN_TOKEN` 的環境（見[驗證模型](https://connect.perxona.ai/#auth-model-zh)），第一次儲存會被拒絕，Studio 會要求輸入 admin
+   token。如果伺服器的訊息說
+   `ADMIN_TOKEN`
+   沒設或太短，設定後重新部署或重啟即可。若要編輯或刪除現有
    chatbot，從下拉選單中選取。Own LLM
    來源不需要這一步——它沒有任何伺服器端物件要管理。
 4. **聊天。**輸入訊息並按送出。模型處理期間虛擬人進入 Thinking

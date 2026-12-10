@@ -4,7 +4,9 @@ Express サーバーは以下のルートを公開します。すべての
 `/api/*` エンドポイントは JSON
 を返します。サーバーは自身の **secret** キーを
 `X-Connect-Key` ヘッダーとして送り、Connect API
-へカタログ読み取りをプロキシします——ログイン手順はなく、リクエストごとのブラウザ認証も不要です。
+へカタログ読み取りをプロキシします——Connect
+へのログインは不要です。どのルートがどの環境で
+`ADMIN_TOKEN` を必要とするかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 🗺️
 
@@ -162,7 +164,8 @@ POST/api/chatbots
 
 チャットボットを作成します。ボディ：`{ name: string（必須）, custom_instructions?: string,
 tools?: Array }`。 レスポンス：`ChatBotDetailResponse { id, name, status,
-custom_instructions, tools }`。
+custom_instructions, tools }`。`ADMIN_TOKEN`
+で保護されます。どの環境で適用されるかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 GET/api/chatbots/:id
 
@@ -174,13 +177,14 @@ PATCH/api/chatbots/:id
 
 チャットボットを更新します。ボディ：部分フィールド
 `{ name?, custom_instructions?, tools? }`。
-レスポンス：更新後の
-`ChatBotDetailResponse`。
+レスポンス：更新後の `ChatBotDetailResponse`。`ADMIN_TOKEN`
+で保護されます。どの環境で適用されるかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 DELETE/api/chatbots/:id
 
 チャットボットを削除します。`204 No Content`
-を返します。
+を返します。`ADMIN_TOKEN`
+で保護されます。どの環境で適用されるかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 POST/api/chatbots/:id/knowledge
 
@@ -194,11 +198,13 @@ string }`。
 `"processing"` です。
 `GET /api/chatbots/:id` をポーリングして
 `"ready"` または
-`"error"` になるまで待ってください。
+`"error"` になるまで待ってください。`ADMIN_TOKEN`
+で保護されます。どの環境で適用されるかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 DELETE/api/chatbots/:id/knowledge
 
-チャットボットのナレッジファイルを削除します。
+チャットボットのナレッジファイルを削除します。`ADMIN_TOKEN`
+で保護されます。どの環境で適用されるかは[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照してください。
 
 POST/api/chatbots/:id/chat
 
@@ -208,6 +214,15 @@ POST/api/chatbots/:id/chat
 を
 `presenter.present()`
 に渡してアバターに発話させます。
+
+### 管理
+
+POST/api/admin/session
+
+`ADMIN_TOKEN` が適用される環境でのみ存在します（[認証モデル](https://connect.perxona.ai/#auth-model-ja)を参照）。ボディ：`{ token }`。`204`
+を返して変更のロックを解除する管理者セッション cookie
+を設定するか、`403` を返します。Studio
+は変更が初めて拒否されたときに呼び出します。
 
 ### Chat
 
