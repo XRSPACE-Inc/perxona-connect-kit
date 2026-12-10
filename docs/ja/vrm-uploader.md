@@ -136,7 +136,10 @@ Connect Kit
 ブレンドシェイプが 52
 個すべてそろっていれば、リップシンクに加えて、モーションに含まれる顔のアニメーションも再生されます。ARKit
 名が一部しかないモデルでは顔のアニメーションは再生されず、5
-つの口形もそろっていなければリップシンクもしません。どのデータの場合でも、`setExpressionWeight`
+つの口形もそろっていなければリップシンクもしません。どのデータの場合でも、`setFacePartControl`
+で自分で制御したい顔の部位（`mouth`、`blink`、`gaze`
+または `emotion`）を
+`manual` にしたうえで、`setExpressionWeight`
 でアバターの表情を自分で設定できます（[Presenter コンポーネントリファレンス](https://connect.perxona.ai/#sdk-set-expression-weight)を参照）。
 
 フォーマット自体を詳しく知りたい方は

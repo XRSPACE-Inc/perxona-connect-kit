@@ -155,8 +155,12 @@ speaks. With all 52 ARKit blendshapes, it lip-syncs and also
 plays the facial animation that comes with its motions. A
 model with only some of the ARKit names plays no facial
 animation. If it also lacks any of the five mouth shapes, it
-does not lip-sync. Whichever data it has, you can set any of
-its expressions yourself with `setExpressionWeight`
+does not lip-sync. Whichever data it has, you can set the
+parts of the face you want to drive (`mouth`,
+`blink`, `gaze` or `emotion`)
+to `manual` with `setFacePartControl`,
+then set any of its expressions yourself with
+`setExpressionWeight`
 (see
 [Presenter Component Reference](https://connect.perxona.ai/#sdk-set-expression-weight)).
 
