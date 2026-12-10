@@ -109,18 +109,38 @@ function tools。Chat Panel 驅動多輪對話——每個回覆直接串接至
 ⚠️
 
 **僅適用於 Demo 的驗證。**每個瀏覽器訪客共用同一個 Connect 身份（`.env`
-裡的兩把金鑰），而且 `/api/*`
-路由**完全沒有請求層授權**——所以任何連得到這台伺服器的人，不需要持有
-secret
-金鑰就能做到它能做的每一件事。拆成兩把擋住的是「金鑰外流到瀏覽器」，不是「能力經由
-proxy 被觸及」。適合 Demo
-和黑客松——不適合生產環境的多租戶設計。
+裡的兩把金鑰）。
+
+- **沒設 `ADMIN_TOKEN`、不在 Vercel：**`/api/*`
+  路由**沒有請求層授權**——任何連得到這台伺服器的人，都能做到
+  secret 金鑰能做的每一件事。放上任何公開主機前，先設定
+  `ADMIN_TOKEN`。
+- **在 Vercel 上，或設定了
+  `ADMIN_TOKEN`：**`/api/chatbots`
+  底下除了讀取（`GET`）與
+  `POST /api/chatbots/:id/chat`
+  以外的請求都需要這個 token，也就是建立、編輯、刪除 chatbot
+  與 knowledge file。admin session cookie 帶
+  `Secure`，要用 HTTPS（或
+  `localhost`）開 sample。少於 32 字元的 token
+  會拒絕所有修改。
+- **任何情況：**讀取和聊天都公開——任何人都能花你的 credit 跟你的 chatbot
+  對話，也能讀到 avatar、場景與語音目錄、組織的
+  credit／帳務用量與每個 chatbot 的系統指令。設了
+  `LLM_API_KEY` 的話，任何人也能透過
+  `POST /api/chat` 花用它。
+
+拆成兩把擋住的是「金鑰外流到瀏覽器」，不是「能力經由 proxy
+被觸及」。適合 Demo
+和黑客松——不適合生產環境的多租戶設計。狀態碼與 admin session
+cookie 的細節請見 sample 的
+[README](https://github.com/XRSPACE-Inc/perxona-connect-kit/blob/main/samples/express/README.md#deploy-to-vercel)。
 
 1. 伺服器從 `.env` 讀取
    `PERXONA_CONNECT_SECRET_KEY` 與
    `PERXONA_CONNECT_PUBLISHABLE_KEY`，缺任一把就拒絕啟動。
 2. 每次呼叫上游都帶著 **secret** 金鑰作為
-   `X-Connect-Key` header。沒有登入步驟。
+   `X-Connect-Key` header。呼叫 Connect 不需要登入。
 3. 瀏覽器呼叫
    `GET /api/connect-key`——伺服器回傳
    **publishable** 那把。secret

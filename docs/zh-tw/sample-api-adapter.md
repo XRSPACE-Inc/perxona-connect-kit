@@ -3,7 +3,8 @@
 Express 伺服器公開以下路由。所有 `/api/*` 端點均回傳
 JSON。伺服器以自己的 **secret** 金鑰、透過
 `X-Connect-Key` header 將 catalog 讀取代理至 Connect
-API——沒有登入步驟，也不需要每個請求的瀏覽器驗證。
+API——呼叫 Connect 不需要登入。哪些路由、在什麼環境需要
+`ADMIN_TOKEN`，請見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 🗺️
 
@@ -147,7 +148,7 @@ POST/api/chatbots
 
 建立 chatbot。請求主體：`{ name: string（必填）, custom_instructions?: string,
 tools?: Array }`。 回應：`ChatBotDetailResponse { id, name, status,
-custom_instructions, tools }`。
+custom_instructions, tools }`。受 `ADMIN_TOKEN` 保護；在哪些環境強制，見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 GET/api/chatbots/:id
 
@@ -160,11 +161,13 @@ PATCH/api/chatbots/:id
 
 更新 chatbot。請求主體：部分欄位
 `{ name?, custom_instructions?, tools? }`。
-回應：更新後的 `ChatBotDetailResponse`。
+回應：更新後的 `ChatBotDetailResponse`。受
+`ADMIN_TOKEN` 保護；在哪些環境強制，見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 DELETE/api/chatbots/:id
 
-刪除 chatbot。回傳 `204 No Content`。
+刪除 chatbot。回傳 `204 No Content`。受
+`ADMIN_TOKEN` 保護；在哪些環境強制，見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 POST/api/chatbots/:id/knowledge
 
@@ -176,11 +179,13 @@ API。切割與 embedding 會在此回應之後非同步進行——回應中的
 `knowledge.status` 通常還是
 `"processing"`；請輪詢
 `GET /api/chatbots/:id`，直到它變成
-`"ready"` 或 `"error"`。
+`"ready"` 或 `"error"`。受
+`ADMIN_TOKEN` 保護；在哪些環境強制，見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 DELETE/api/chatbots/:id/knowledge
 
-移除 chatbot 的 knowledge file。
+移除 chatbot 的 knowledge file。受
+`ADMIN_TOKEN` 保護；在哪些環境強制，見[驗證模型](https://connect.perxona.ai/#auth-model-zh)。
 
 POST/api/chatbots/:id/chat
 
@@ -189,6 +194,14 @@ POST/api/chatbots/:id/chat
 }]`。 回應：`{ id, status, reply_text }`。將
 `reply_text` 傳入
 `presenter.present()` 讓 avatar 發話。
+
+### 管理
+
+POST/api/admin/session
+
+只在強制 `ADMIN_TOKEN` 的環境存在（見[驗證模型](https://connect.perxona.ai/#auth-model-zh)）。請求主體：`{ token }`。回傳
+`204` 並設定解鎖修改的 admin session cookie，或回傳
+`403`。Studio 在第一次被拒絕修改時呼叫它。
 
 ### Chat
 

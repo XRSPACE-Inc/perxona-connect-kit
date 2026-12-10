@@ -1563,6 +1563,7 @@ in `.gitignore`.
 | `PERXONA_API_BASE_URL` | ✅ | — | Region-specific Connect API base URL. Ask your Perxona contact. |
 | `PERXONA_CONNECT_SECRET_KEY` | ✅ | — | Secret Connect API key. Authenticates the server on every upstream call; never served to a browser. **Leave its allowed domains empty** — a server sends no `Origin`, so any domain restriction refuses every call. |
 | `PERXONA_CONNECT_PUBLISHABLE_KEY` | ✅ | — | Publishable Connect API key. Served to the browser on `GET /api/connect-key` and passed to the presenter. Reads the catalog, generates presentations, and mints speech tokens (the last two bill your organization); it cannot reach the chatbot routes. |
+| `ADMIN_TOKEN` | On Vercel | — | Unlocks creating, editing and deleting chatbots and knowledge files; entered once in Studio. A random value of at least 32 characters. Shorter, and those routes always answer `403`. Unset, they answer `403` on Vercel and stay open anywhere else. See [Auth Model](https://connect.perxona.ai/#auth-model-en). |
 | `PORT` | — | `8083` | Port the server listens on. |
 | `PRESENTER_URL` | — | `https://cdn.perxona.ai/prod/connect/latest/widget/entry/presenter.js` | Presenter engine CDN URL. The default is region-neutral; set `https://cdn.perxona.ai/{eu,asia}/prod/connect/latest/widget/entry/presenter.js` to pin a region, or a URL your Perxona contact provides. |
 | `LLM_API_KEY` | — | — | Set to enable the chat panel. Any OpenAI-compatible key works, including local Ollama via `LLM_BASE_URL`. |
@@ -1708,10 +1709,15 @@ lifecycle:
    source selected, click **+ New Chatbot**, enter a
    name and optional system instructions, and click
    **Save**. The chatbot is created via
-   `POST /api/chatbots` and immediately selected. To
-   edit or delete an existing chatbot, pick it from the dropdown.
-   The Own LLM source needs none of this — it has no server-side
-   object to manage.
+   `POST /api/chatbots` and immediately selected.
+   Where `ADMIN_TOKEN` is enforced (see
+   [Auth Model](https://connect.perxona.ai/#auth-model-en)), the first save is
+   refused and Studio asks for the admin token. If the server's
+   message says instead that `ADMIN_TOKEN` is not set
+   or too short, set it and redeploy or restart. To edit or
+   delete an existing chatbot, pick it from the dropdown. The Own
+   LLM source needs none of this — it has no server-side object
+   to manage.
 4. **Chat.** Type a message and press Send. The
    avatar enters Thinking state while the model works —
    `POST /api/chatbots/:id/chat` for the Connect
@@ -1847,23 +1853,47 @@ conversations — each reply is piped straight into
 
 ⚠️
 
-**Demo auth only.** Every browser visitor shares
-one upstream Connect identity (the two keys in
-`.env`), and the `/api/*` routes carry
-**no request-layer authorization at all** — so
-anyone who can reach this server can do everything the secret
-key can, without ever holding it. Splitting the credential
-stops the key from leaking into a browser; it does not stop
-the capability from being reachable through the proxy. Fine
-for demos and hackathons — not a production multi-tenant
-design.
+**Demo auth only.** Every browser visitor
+shares one upstream Connect identity (the two keys in
+`.env`).
+
+- **No `ADMIN_TOKEN`, not on Vercel:**
+  the `/api/*` routes carry
+  **no request-layer authorization** — anyone
+  who can reach this server can do everything the secret key
+  can. Set `ADMIN_TOKEN` before putting it on any
+  public host.
+- **On Vercel, or with
+  `ADMIN_TOKEN` set:**
+  every request under `/api/chatbots` except
+  reads (`GET`) and
+  `POST /api/chatbots/:id/chat` needs the token —
+  that is, creating, editing and deleting chatbots and
+  knowledge files. The admin session cookie is
+  `Secure`, so serve the sample over HTTPS (or
+  use `localhost`). A token shorter than 32
+  characters refuses every change.
+- **Always:** reads and chat stay public —
+  anyone can talk to your chatbots on your credits and read
+  the avatar, scene and voice catalogs, your organization's
+  credit/billing usage and each chatbot's system
+  instructions. If `LLM_API_KEY` is set, anyone
+  can also spend it through `POST /api/chat`.
+
+Splitting the credential stops the key from leaking into a
+browser, not the capability from being reachable through the
+proxy. Fine for demos and hackathons — not a production
+multi-tenant design. Status codes and the admin session
+cookie are in the sample's
+[README](https://github.com/XRSPACE-Inc/perxona-connect-kit/blob/main/samples/express/README.md#deploy-to-vercel).
 
 1. The server reads
    `PERXONA_CONNECT_SECRET_KEY` and
    `PERXONA_CONNECT_PUBLISHABLE_KEY` from
    `.env`, and refuses to start unless both are set.
 2. Every upstream call carries the **secret** key as
-   an `X-Connect-Key` header. There is no login step.
+   an `X-Connect-Key` header. No login to Connect is
+   involved.
 3. The browser calls `GET /api/connect-key` — the
    server returns the **publishable** key. The
    secret key is never served on any route.
@@ -1886,8 +1916,9 @@ The Express server exposes these routes. All
 `/api/*` endpoints return JSON. The server proxies
 catalog reads to the Connect API with its
 **secret** key, sent as an
-`X-Connect-Key` header — there is no login step, and
-no per-request browser auth either.
+`X-Connect-Key` header — no login to Connect is
+involved. Which routes need `ADMIN_TOKEN`, and where,
+is in [Auth Model](https://connect.perxona.ai/#auth-model-en).
 
 🗺️
 
@@ -2066,7 +2097,9 @@ Create a chatbot. Body:
 `{ name: string (required), custom_instructions?: string,
 tools?: Array }`. Response:
 `ChatBotDetailResponse { id, name, status,
-custom_instructions, tools }`.
+custom_instructions, tools }`. Guarded by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 GET/api/chatbots/:id
 
@@ -2079,11 +2112,17 @@ PATCH/api/chatbots/:id
 
 Update a chatbot. Body: partial
 `{ name?, custom_instructions?, tools? }`.
-Response: updated `ChatBotDetailResponse`.
+Response: updated `ChatBotDetailResponse`. Guarded
+by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 DELETE/api/chatbots/:id
 
 Delete a chatbot. Returns `204 No Content`.
+Guarded by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 POST/api/chatbots/:id/knowledge
 
@@ -2097,11 +2136,17 @@ asynchronously after this responds — the response's
 `knowledge.status` is typically still
 `"processing"`; poll
 `GET /api/chatbots/:id` until it becomes
-`"ready"` or `"error"`.
+`"ready"` or `"error"`. Guarded by
+`ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 DELETE/api/chatbots/:id/knowledge
 
-Remove the knowledge file from a chatbot.
+Remove the knowledge file from a chatbot. Guarded by
+`ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 POST/api/chatbots/:id/chat
 
@@ -2111,6 +2156,17 @@ Send a message to the chatbot. Body:
 }]`. Response: `{ id, status, reply_text }`. Pass
 `reply_text` to `presenter.present()` to
 have the avatar speak it.
+
+### Admin
+
+POST/api/admin/session
+
+Exists only where `ADMIN_TOKEN` is enforced (see
+[Auth Model](https://connect.perxona.ai/#auth-model-en)). Body:
+`{ token }`. Returns `204` and sets the
+admin session cookie that unlocks changes, or
+`403`. Studio calls it when a change is first
+refused.
 
 ### Chat
 

@@ -34,10 +34,15 @@ lifecycle:
    source selected, click **+ New Chatbot**, enter a
    name and optional system instructions, and click
    **Save**. The chatbot is created via
-   `POST /api/chatbots` and immediately selected. To
-   edit or delete an existing chatbot, pick it from the dropdown.
-   The Own LLM source needs none of this — it has no server-side
-   object to manage.
+   `POST /api/chatbots` and immediately selected.
+   Where `ADMIN_TOKEN` is enforced (see
+   [Auth Model](https://connect.perxona.ai/#auth-model-en)), the first save is
+   refused and Studio asks for the admin token. If the server's
+   message says instead that `ADMIN_TOKEN` is not set
+   or too short, set it and redeploy or restart. To edit or
+   delete an existing chatbot, pick it from the dropdown. The Own
+   LLM source needs none of this — it has no server-side object
+   to manage.
 4. **Chat.** Type a message and press Send. The
    avatar enters Thinking state while the model works —
    `POST /api/chatbots/:id/chat` for the Connect

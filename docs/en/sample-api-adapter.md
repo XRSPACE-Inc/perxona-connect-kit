@@ -4,8 +4,9 @@ The Express server exposes these routes. All
 `/api/*` endpoints return JSON. The server proxies
 catalog reads to the Connect API with its
 **secret** key, sent as an
-`X-Connect-Key` header — there is no login step, and
-no per-request browser auth either.
+`X-Connect-Key` header — no login to Connect is
+involved. Which routes need `ADMIN_TOKEN`, and where,
+is in [Auth Model](https://connect.perxona.ai/#auth-model-en).
 
 🗺️
 
@@ -184,7 +185,9 @@ Create a chatbot. Body:
 `{ name: string (required), custom_instructions?: string,
 tools?: Array }`. Response:
 `ChatBotDetailResponse { id, name, status,
-custom_instructions, tools }`.
+custom_instructions, tools }`. Guarded by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 GET/api/chatbots/:id
 
@@ -197,11 +200,17 @@ PATCH/api/chatbots/:id
 
 Update a chatbot. Body: partial
 `{ name?, custom_instructions?, tools? }`.
-Response: updated `ChatBotDetailResponse`.
+Response: updated `ChatBotDetailResponse`. Guarded
+by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 DELETE/api/chatbots/:id
 
 Delete a chatbot. Returns `204 No Content`.
+Guarded by `ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 POST/api/chatbots/:id/knowledge
 
@@ -215,11 +224,17 @@ asynchronously after this responds — the response's
 `knowledge.status` is typically still
 `"processing"`; poll
 `GET /api/chatbots/:id` until it becomes
-`"ready"` or `"error"`.
+`"ready"` or `"error"`. Guarded by
+`ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 DELETE/api/chatbots/:id/knowledge
 
-Remove the knowledge file from a chatbot.
+Remove the knowledge file from a chatbot. Guarded by
+`ADMIN_TOKEN`;
+[Auth Model](https://connect.perxona.ai/#auth-model-en) says where it is
+enforced.
 
 POST/api/chatbots/:id/chat
 
@@ -229,6 +244,17 @@ Send a message to the chatbot. Body:
 }]`. Response: `{ id, status, reply_text }`. Pass
 `reply_text` to `presenter.present()` to
 have the avatar speak it.
+
+### Admin
+
+POST/api/admin/session
+
+Exists only where `ADMIN_TOKEN` is enforced (see
+[Auth Model](https://connect.perxona.ai/#auth-model-en)). Body:
+`{ token }`. Returns `204` and sets the
+admin session cookie that unlocks changes, or
+`403`. Studio calls it when a change is first
+refused.
 
 ### Chat
 
