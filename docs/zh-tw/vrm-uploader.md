@@ -120,7 +120,10 @@ Avatar 下拉選單中選取——無需重新部署。
 **不同表情資料能做到的事。**有五個嘴型
 preset，avatar 說話時會對嘴。有完整的 52 個 ARKit
 blendshape，除了對嘴，還會播放動作附帶的臉部動畫。ARKit
-名稱只有一部分的模型不會播放臉部動畫；如果五個嘴型也沒有湊齊，就不會對嘴。不論是哪一種資料，都可以用
+名稱只有一部分的模型不會播放臉部動畫；如果五個嘴型也沒有湊齊，就不會對嘴。不論是哪一種資料，都可以先用
+`setFacePartControl`
+把要自己控制的臉部部位（`mouth`、`blink`、`gaze`
+或 `emotion`）設為 `manual`，再用
 `setExpressionWeight`
 自己設定 avatar 的任何表情（見[Presenter 元件參考](https://connect.perxona.ai/#sdk-set-expression-weight)）。
 
