@@ -100,14 +100,13 @@ is the point. See [its README](public/demos/interview/README.md).
 ```text
 .
 ├── server.mjs        # Express backend — proxies catalog reads and serves the publishable Connect key
-├── public/
-│   ├── index.html    # Landing page listing demos
-│   └── demos/        # embed and studio demo UIs, plus the InterviewCoach app
-└── docs/             # Reference — openapi.yaml
+└── public/
+    ├── index.html    # Landing page listing demos
+    └── demos/        # embed and studio demo UIs, plus the InterviewCoach app
 ```
 
-`docs/openapi.yaml` describes the Connect API — a reference for the underlying REST endpoints (open it in Swagger UI or
-Postman to browse them).
+[`openapi.yaml`](https://connect.perxona.ai/openapi.yaml) describes the Connect API — a reference for the
+underlying REST endpoints (open it in Swagger UI or Postman to browse them).
 
 ### Usage and Subscription
 
@@ -381,7 +380,7 @@ const response = await fetch(
 `emotion` sets the message tone and `intensity` sets its strength. Together, they guide facial-expression selection for
 suggested motions and soft-rank motion candidates. Both fields are optional; when both are omitted, no facial expression is
 attached. Use `intensity`, not `intens`. Valid `intensity` values are `low`, `neutral`, and `high`; consult
-`docs/openapi.yaml` for the valid `emotion` values and complete request/response schema.
+[`openapi.yaml`](https://connect.perxona.ai/openapi.yaml) for the valid `emotion` values and complete request/response schema.
 
 ### SDK: the `<sv-presenter>` Web Component
 
@@ -464,7 +463,7 @@ This README keeps shapes short on purpose. When you need exact fields, go to the
 | What                                                                                                | Where                                               |
 | --------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Presenter contract (`IPresentationWidget`, `PresentationTarget`, `PresentationResult`, event types) | `@perxona/presenter-types` (npm package, installed) |
-| Perxona Connect API (the service the presenter and this proxy call)                                 | [`docs/openapi.yaml`](docs/openapi.yaml)            |
+| Perxona Connect API (the service the presenter and this proxy call)                                 | [`openapi.yaml`](https://connect.perxona.ai/openapi.yaml) |
 | Local `/api/*` proxy (request body · response shape · status codes)                                 | the route handlers in [`server.mjs`](server.mjs)    |
 
 The local proxy intentionally **reshapes** a few responses, so don't assume `/api/*` matches `openapi.yaml` one-to-one:

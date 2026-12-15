@@ -24,11 +24,11 @@ it: start from [`AGENTS.md`](AGENTS.md) and the sample's own `README.md` instead
 | Path | Where it comes from |
 | --- | --- |
 | `docs/en/`, `docs/zh-tw/`, `docs/ja/`, `llms.txt`, `llms-full.txt` | Generated from the handbook at <https://connect.perxona.ai> by [`tools/handbook-to-markdown/`](tools/handbook-to-markdown/) |
-| `samples/express/docs/openapi.yaml` | A copy of the Connect API contract, kept as read-only reference |
 
-The handbook and the Connect API contract are maintained by Perxona outside this repository. If
-one of them is wrong, [open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues)
-rather than patching the copy here.
+The handbook and the [Connect API contract](https://connect.perxona.ai/openapi.yaml) are maintained by
+Perxona outside this repository. If one of them is wrong,
+[open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues). Do not add a copy of the
+contract here: link to the published one, which always matches production.
 
 ## Sending a change
 
@@ -147,8 +147,9 @@ finished, so open each of these and read it:
 If the same fact is also in the handbook, say so in the pull request or open an issue, so that it
 is fixed there too.
 
-Check what a key, a scope or an endpoint can do against the handbook's API reference or
-`samples/express/docs/openapi.yaml` before you write it down. Do not write it from memory.
+Check what a key, a scope or an endpoint can do against the handbook's API reference or the
+[OpenAPI contract](https://connect.perxona.ai/openapi.yaml) before you write it down. Do not write it
+from memory.
 
 ## Adding a demo, a sample or a tool
 
