@@ -30,6 +30,19 @@ The handbook and the Connect API contract are maintained by Perxona outside this
 one of them is wrong, [open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues)
 rather than patching the copy here.
 
+### Pull requests opened by a workflow
+
+Two workflows run every day, and can be started by hand from the Actions tab. Each opens a pull
+request only when something changed, and updates it while it is open:
+
+| Workflow | What its pull request changes |
+| --- | --- |
+| `Regenerate docs` | `docs/en/`, `docs/zh-tw/`, `docs/ja/`, `llms.txt` and `llms-full.txt`, from the production handbook |
+| `Update presenter types` | `samples/express/package-lock.json`, to the latest `@perxona/presenter-types` |
+
+GitHub holds the checks on these pull requests until someone with write access selects **Approve
+workflows to run**. Do not push to their branches, because the next run overwrites them.
+
 ## Sending a change
 
 1. Fork the repository, or create a branch if you have write access.

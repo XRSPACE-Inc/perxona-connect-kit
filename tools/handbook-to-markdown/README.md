@@ -4,14 +4,18 @@ Regenerates `docs/` (per section, per language), `llms.txt` and `llms-full.txt` 
 single-page handbook at https://connect.perxona.ai.
 
 ```bash
-pip install beautifulsoup4 markdownify
-curl -s https://connect.perxona.ai/ -o /tmp/handbook.html
+pip install -r tools/handbook-to-markdown/requirements.txt
+curl -fsS https://connect.perxona.ai/ -o /tmp/handbook.html
 python3 tools/handbook-to-markdown/handbook2md.py /tmp/handbook.html .
 ```
 
-Run it against the production handbook whenever the handbook changes, then commit the result.
+The [`Regenerate docs`](../../.github/workflows/regenerate-docs.yml) workflow runs this every day
+against the production handbook and opens a pull request when the result changed. To get one
+sooner, start the workflow by hand from the Actions tab. Run the script yourself only to try a
+change to it.
 
-The generated files are overwritten on every run, so do not edit `docs/en|zh-tw|ja/`,
+The generated files are overwritten on every run, and the page of a section that left the handbook
+is deleted, so do not edit `docs/en|zh-tw|ja/`,
 `llms.txt` or `llms-full.txt` by hand. To change the summary or the "Key facts for agents" list
 at the top of `llms.txt`, edit the `lines` list in `handbook2md.py` (the block under
 `# llms.txt (EN)`) and run the script again. Everything else comes from the handbook itself.

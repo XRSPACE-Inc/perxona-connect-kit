@@ -1,0 +1,53 @@
+name: Update presenter types
+
+# Moves the Express sample's lockfile to the newest @perxona/presenter-types on
+# npm and opens a pull request when it changed. CI then type-checks the demos
+# against it. Runs only on a schedule or by hand, never on a fork's code.
+on:
+  schedule:
+    - cron: '37 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-presenter-types
+
+jobs:
+  update:
+    name: Update the Express sample's lockfile
+    if: github.repository == 'XRSPACE-Inc/perxona-connect-kit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: samples/express/.nvmrc
+
+      - name: Update the lockfile
+        working-directory: samples/express
+        run: npm update @perxona/presenter-types --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r '.packages["node_modules/@perxona/presenter-types"].version' samples/express/package-lock.json)
+          cat > "$RUNNER_TEMP/body.md" <<EOF
+          Updates the Express sample's lockfile to \`@perxona/presenter-types\` $version, the latest on npm.
+
+          To merge: select **Approve workflows to run** and wait for \`CI result\`, which type-checks the
+          demos against this version. If it fails, fix the demos in a separate pull request first.
+          Do not push to this branch; the next run overwrites it.
+          EOF
+          .github/scripts/propose-update.sh automation/presenter-types \
+            "chore(express): update @perxona/presenter-types to $version" "$RUNNER_TEMP/body.md" \
+            samples/express/package-lock.json
