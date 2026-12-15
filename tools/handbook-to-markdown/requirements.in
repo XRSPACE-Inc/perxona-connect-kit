@@ -1,0 +1,5 @@
+# Pinned because a different markdownify can reformat every generated page.
+# After a change, regenerate requirements.txt from this directory:
+#   uv pip compile --universal --python-version 3.10 --generate-hashes requirements.in -o requirements.txt
+beautifulsoup4==4.15.0
+markdownify==1.2.4

@@ -31,7 +31,8 @@ jobs:
       - name: Install the converter's dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r tools/handbook-to-markdown/requirements.txt
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: \
+            -r tools/handbook-to-markdown/requirements.txt
 
       - name: Convert the handbook
         run: |
