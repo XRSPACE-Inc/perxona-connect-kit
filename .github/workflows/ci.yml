@@ -168,13 +168,43 @@ jobs:
       - name: Run tests
         run: pnpm exec vitest run
 
+  scheduled-updates:
+    # What the scheduled workflows run. They start from main only, so this is
+    # where a pull request that changes them is tested.
+    name: Scheduled updates
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: samples/express/.nvmrc
+
+      - name: Shellcheck
+        run: shellcheck .github/scripts/*.sh
+
+      - name: Test the pull request script
+        run: node --test .github/scripts/*.test.mjs
+
+      - name: Install the converter's dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: \
+            -r tools/handbook-to-markdown/requirements.txt
+
+      - name: Test the converter
+        run: '"$RUNNER_TEMP/venv/bin/python" tools/handbook-to-markdown/test_handbook2md.py'
+
   # The one check the branch ruleset requires. It stays the same name when jobs
   # are added or the matrix changes, and `always()` keeps it from being skipped,
   # which would count as passing.
   result:
     name: CI result
     if: always()
-    needs: [express, vrm-uploader]
+    needs: [express, vrm-uploader, scheduled-updates]
     runs-on: ubuntu-latest
 
     steps:

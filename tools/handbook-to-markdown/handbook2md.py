@@ -54,15 +54,25 @@ def title_of(md):
 
 pages = {}
 for lang in LANGS:
-    d = out / "docs" / lang
-    d.mkdir(parents=True, exist_ok=True)
     for sid in nav:
         sec = soup.find("section", id=sid)
         md = section_md(sec, lang)
         if len(md) < 40:
             continue
-        (d / f"{sid}.md").write_text(md + "\n", encoding="utf-8")
         pages.setdefault(lang, []).append((sid, title_of(md), md))
+
+missing = [lang for lang in LANGS if lang not in pages]
+if missing:
+    sys.exit(f"No handbook sections found for {', '.join(missing)} in {src}; nothing was written.")
+
+for lang, ps in pages.items():
+    d = out / "docs" / lang
+    d.mkdir(parents=True, exist_ok=True)
+    # a section that left the handbook must not stay behind as a page
+    for old in d.glob("*.md"):
+        old.unlink()
+    for sid, _, md in ps:
+        (d / f"{sid}.md").write_text(md + "\n", encoding="utf-8")
 
 # llms.txt (EN)
 en = pages["en"]

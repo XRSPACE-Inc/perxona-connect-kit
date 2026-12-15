@@ -30,6 +30,20 @@ Perxona outside this repository. If one of them is wrong,
 [open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues). Do not add a copy of the
 contract here: link to the published one, which always matches production.
 
+### Pull requests opened by a workflow
+
+Two workflows run every day, and can be started by hand from the Actions tab. Each opens a pull
+request only when something changed, updates it while it is open, and closes it if `main` catches up
+first:
+
+| Workflow | What its pull request changes |
+| --- | --- |
+| `Regenerate docs` | `docs/en/`, `docs/zh-tw/`, `docs/ja/`, `llms.txt` and `llms-full.txt`, from the production handbook |
+| `Update presenter types` | `samples/express/package-lock.json`, to the latest `@perxona/presenter-types` |
+
+GitHub holds the checks on these pull requests until someone with write access selects **Approve
+workflows to run**. Do not push to their branches, because the next run overwrites them.
+
 ## Sending a change
 
 1. Fork the repository, or create a branch if you have write access.
@@ -37,8 +51,8 @@ contract here: link to the published one, which always matches production.
 3. Open a pull request against `main`. Say what behaviour changed, list the commands you ran, and
    attach a screenshot or recording for anything visible under `public/`.
 4. CI must be green before the pull request can merge. No approving review is required, with one
-   exception: a change to `.github/workflows/`, `.github/guards/` or `.github/CODEOWNERS` needs an
-   approval from a code owner. A maintainer merges pull requests that come from a fork.
+   exception: a change to `.github/workflows/`, `.github/scripts/`, `.github/guards/` or
+   `.github/CODEOWNERS` needs an approval from a code owner. A maintainer merges pull requests that come from a fork.
 
 Use a conventional prefix in commit subjects (`feat:`, `fix:`, `docs:`, `chore:`) and refer to
 issues in this repository as `#N`.
@@ -89,6 +103,16 @@ shellcheck --format=gcc upload-vrm.sh
 pnpm install --frozen-lockfile
 pnpm exec eslint .
 pnpm exec vitest run
+```
+
+Scheduled updates, from the repository root:
+
+```bash
+shellcheck .github/scripts/*.sh
+node --test .github/scripts/*.test.mjs
+python3 -m venv /tmp/handbook-venv
+/tmp/handbook-venv/bin/pip install --require-hashes --only-binary :all: -r tools/handbook-to-markdown/requirements.txt
+/tmp/handbook-venv/bin/python tools/handbook-to-markdown/test_handbook2md.py
 ```
 
 Follow `samples/express/.editorconfig` (UTF-8, LF line endings, two-space indentation, a final
