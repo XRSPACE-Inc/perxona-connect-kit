@@ -145,13 +145,13 @@ client-built fallback.
 `POST /api/v1/connect/presentation` is a direct Connect API endpoint; the sample deliberately does not proxy it. Its optional
 `emotion` and `intensity` fields guide facial-expression selection for suggested motions and soft-rank motion candidates. When
 both are omitted, no facial expression is attached. Use `intensity`, not `intens`; its accepted values are `low`, `neutral`,
-and `high`. Consult `docs/openapi.yaml` for the accepted `emotion` values and complete schema. Keep direct calls server-side
-so the secret key is not exposed in browser code.
+and `high`. Consult <https://connect.perxona.ai/openapi.yaml> for the accepted `emotion` values and complete schema.
+Keep direct calls server-side so the secret key is not exposed in browser code.
 
-### `docs/` — contract reference
+### Contract reference
 
-`openapi.yaml` describes the Connect API — treat it as read-only reference. The presenter contract
-(`IPresentationWidget`) isn't in `docs/`; it's already installed as `@perxona/presenter-types` (see `package.json`) — point
+<https://connect.perxona.ai/openapi.yaml> describes the Connect API as it runs in production. The presenter contract
+(`IPresentationWidget`) isn't in that file; it's already installed as `@perxona/presenter-types` (see `package.json`) — point
 your IDE at that package for autocomplete and JSDoc on presenter methods.
 
 ## Project Structure
@@ -160,7 +160,6 @@ your IDE at that package for autocomplete and JSDoc on presenter methods.
   longer builds presenter-ready payloads (`<sv-presenter>` resolves those itself against the Connect API using that key).
 - `public/` — the browser UI: `index.html` is a landing page listing demos; each demo (`demos/embed/`, `demos/studio/`,
   `demos/interview/`) has its own `index.html`, `style.css`, and `app.js` (plain ESM, no build step).
-- `docs/` — reference material: `openapi.yaml` (the Connect API).
 
 ## Getting Started
 

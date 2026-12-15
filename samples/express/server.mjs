@@ -276,7 +276,8 @@ const connectApi = {
   },
 
   // Raw avatar detail — the frontend never calls this directly; it's exposed as a
-  // standalone REST resource for reference (see docs/openapi.yaml).
+  // standalone REST resource for reference (see
+  // https://connect.perxona.ai/openapi.yaml).
   async avatar(id, credential) {
     const r = await callUpstream(
       `/api/v1/connect/assets/avatars/${id}`,
@@ -314,7 +315,8 @@ const connectApi = {
   },
 
   // Raw scene detail — the frontend never calls this directly; it's exposed as a
-  // standalone REST resource for reference (see docs/openapi.yaml).
+  // standalone REST resource for reference (see
+  // https://connect.perxona.ai/openapi.yaml).
   async scene(id, credential) {
     const r = await callUpstream(
       `/api/v1/connect/assets/scenes/${id}`,
