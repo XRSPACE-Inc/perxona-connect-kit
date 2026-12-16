@@ -1,5 +1,5 @@
 // Runs propose-update.sh against a local remote, with a stand-in for `gh` that
-// answers from a list of pull requests and records what it was asked to do.
+// answers from lists of pull requests and issues and records what it was asked to do.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,11 @@ const BRANCH = 'automation/docs';
 
 const GH = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$STUB/calls"
-if [ "$1" = api ]; then jq -r "$4" "$STUB/pulls.json"; fi
+case "$1 $2" in
+  'api '*/pulls*) jq -r "$4" "$STUB/pulls.json" ;;
+  'api '*/issues*) jq -r "$4" "$STUB/issues.json" ;;
+  'issue create' | 'issue edit') printf '%s' "$*" > "$STUB/issue" ;;
+esac
 `;
 
 let root, work, env;
@@ -26,6 +30,8 @@ const setPulls = (...pulls) =>
     path.join(root, 'pulls.json'),
     JSON.stringify(pulls.map(({ number, repo }) => ({ number, head: { repo: repo && { full_name: repo } } }))),
   );
+const setIssues = (...issues) => writeFileSync(path.join(root, 'issues.json'), JSON.stringify(issues));
+const MARKED = `text\n\n<!-- ${BRANCH} -->`;
 
 /** Starts over from main with `text` appended to page.md, as each scheduled run does. */
 function run(text) {
@@ -42,7 +48,7 @@ function run(text) {
   });
   assert.equal(result.status, 0, result.stderr);
   const calls = existsSync(path.join(root, 'calls')) ? readFileSync(path.join(root, 'calls'), 'utf8') : '';
-  return calls.split('\n').filter((call) => call.startsWith('pr ')).map((call) => call.split(' ').slice(0, 3).join(' '));
+  return calls.split('\n').filter((call) => /^(pr|issue) /.test(call)).map((call) => call.split(' ').slice(0, 3).join(' '));
 }
 
 beforeEach(() => {
@@ -57,10 +63,12 @@ beforeEach(() => {
     PATH: `${path.join(root, 'bin')}${path.delimiter}${process.env.PATH}`,
     STUB: root,
     GITHUB_REPOSITORY: REPO,
+    ASSIGNEE: 'someone',
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_SYSTEM: '/dev/null',
   };
   setPulls();
+  setIssues();
   git('init', '--quiet', '--bare', path.join(root, 'origin.git'));
   git('init', '--quiet', '--initial-branch=main');
   git('remote', 'add', 'origin', path.join(root, 'origin.git'));
@@ -77,8 +85,8 @@ test('opens nothing without a change', () => {
   assert.equal(remoteHead(), '');
 });
 
-test('opens a pull request with only the given paths', () => {
-  assert.deepEqual(run('new\n'), ['pr create --base']);
+test('pushes only the given paths and opens an issue', () => {
+  assert.deepEqual(run('new\n'), ['issue create --title']);
   assert.equal(git('diff', '--name-only', 'origin/main', remoteHead()), 'page.md');
 });
 
@@ -104,15 +112,31 @@ test('closes the open pull request once main matches the source', () => {
   assert.deepEqual(run(), ['pr close 7']);
 });
 
-test('opens a pull request again after one was closed and its branch was left', () => {
+test('links to a prefilled pull request and marks the issue as its own', () => {
+  writeFileSync(path.join(root, 'body.md'), 'Reads `a` & b\n');
   run('new\n');
-  assert.deepEqual(run('new\n'), ['pr create --base']);
+  const issue = readFileSync(path.join(root, 'issue'), 'utf8');
+  const link = new URL(issue.match(/\((https:[^)]+)\)/)[1]);
+  assert.equal(link.pathname, `/${REPO}/compare/main...${BRANCH}`);
+  assert.equal(link.searchParams.get('title'), 'docs: update');
+  assert.equal(link.searchParams.get('body'), 'Reads `a` & b');
+  assert.ok(issue.includes(`<!-- ${BRANCH} -->`));
+});
+
+test('updates the open issue instead of opening another', () => {
+  setIssues({ number: 3, body: 'unrelated' }, { number: 4, body: null }, { number: 8, body: MARKED });
+  assert.deepEqual(run('new\n'), ['issue edit 8']);
+});
+
+test('closes the open issue once main matches the source', () => {
+  setIssues({ number: 8, body: MARKED });
+  assert.deepEqual(run(), ['issue close 8']);
 });
 
 test("leaves a fork's pull request from a branch of the same name alone", () => {
   setPulls({ number: 5, repo: 'someone/kit' }, { number: 6, repo: null });
   assert.deepEqual(run(), []);
-  assert.deepEqual(run('new\n'), ['pr create --base']);
+  assert.deepEqual(run('new\n'), ['issue create --title']);
   setPulls({ number: 5, repo: 'someone/kit' }, { number: 7, repo: REPO });
   assert.deepEqual(run('newer\n'), ['pr edit 7']);
 });

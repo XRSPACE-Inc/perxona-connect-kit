@@ -1,12 +1,17 @@
 name: Regenerate docs
 
 # Rebuilds docs/, llms.txt and llms-full.txt from the production handbook and
-# opens a pull request when they changed. The handbook is public, so no secret is
+# proposes a pull request when they changed. The handbook is public, so no secret is
 # needed. Runs only on a schedule or by hand, never on a fork's code.
 on:
   schedule:
     - cron: '17 1 * * *'
   workflow_dispatch:
+    inputs:
+      allow_page_loss:
+        description: The handbook really dropped a page or most of one
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
       pull-requests: write
 
     steps:
@@ -40,15 +46,21 @@ jobs:
             https://connect.perxona.ai/ --output "$RUNNER_TEMP/handbook.html"
           "$RUNNER_TEMP/venv/bin/python" tools/handbook-to-markdown/handbook2md.py "$RUNNER_TEMP/handbook.html" .
 
-      - name: Open or update the pull request
+      - name: Check that no page was lost
+        if: ${{ !inputs.allow_page_loss }}
+        run: .github/scripts/check-page-loss.sh docs/en docs/zh-tw docs/ja llms.txt llms-full.txt
+
+      - name: Propose the update
         env:
           GH_TOKEN: ${{ github.token }}
+          ASSIGNEE: ch-chiang
         run: |
           cat > "$RUNNER_TEMP/body.md" <<'EOF'
           The handbook at https://connect.perxona.ai changed. This regenerates `docs/`, `llms.txt` and
           `llms-full.txt` from it with `tools/handbook-to-markdown/`.
 
-          To merge: read the diff, select **Approve workflows to run**, and wait for `CI result`.
+          To merge: skim the diff, then select **Enable auto-merge**. If a later run updates the pull
+          request, its checks wait for **Approve workflows to run**.
           Do not push to this branch; the next run overwrites it. Wording is fixed in the handbook.
           EOF
           .github/scripts/propose-update.sh automation/regenerate-docs \
