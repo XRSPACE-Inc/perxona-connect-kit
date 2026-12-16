@@ -42,8 +42,15 @@ each pushes a branch and opens an issue with a link that creates the pull reques
 
 Enable auto-merge on the docs pull request after a look at the diff, and merge the other one by hand.
 Merging closes the issue. While a pull request is open, later runs leave it alone, and a newer change
-gets its own issue after the merge. Do not push to these branches, because a later run can overwrite
-them.
+gets its own issue after the merge. If it is out of date or has a conflict, close it, and the next run
+proposes the change again. Do not push to these branches, because a later run can overwrite them.
+
+`Regenerate docs` fails when a page disappears or loses more than half its text. See
+[`tools/handbook-to-markdown/`](tools/handbook-to-markdown/README.md#when-a-page-is-lost) for what to
+do then.
+
+The issues are assigned to the accounts in the repository variable `UPDATE_ASSIGNEES`, separated by
+commas. GitHub cannot assign an issue to a team.
 
 ## Sending a change
 

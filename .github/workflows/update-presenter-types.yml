@@ -40,7 +40,7 @@ jobs:
       - name: Propose the update
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSIGNEE: ch-chiang
+          ASSIGNEES: ${{ vars.UPDATE_ASSIGNEES }}
         run: |
           version=$(jq -r '.packages["node_modules/@perxona/presenter-types"].version' samples/express/package-lock.json)
           cat > "$RUNNER_TEMP/body.md" <<EOF

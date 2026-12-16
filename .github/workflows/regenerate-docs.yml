@@ -28,6 +28,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    env:
+      GENERATED_PATHS: docs/en docs/zh-tw docs/ja llms.txt llms-full.txt
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -48,12 +50,14 @@ jobs:
 
       - name: Check that no page was lost
         if: ${{ !inputs.allow_page_loss }}
-        run: .github/scripts/check-page-loss.sh docs/en docs/zh-tw docs/ja llms.txt llms-full.txt
+        run: |
+          # shellcheck disable=SC2086 # a list of paths
+          .github/scripts/check-page-loss.sh $GENERATED_PATHS
 
       - name: Propose the update
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSIGNEE: ch-chiang
+          ASSIGNEES: ${{ vars.UPDATE_ASSIGNEES }}
         run: |
           cat > "$RUNNER_TEMP/body.md" <<'EOF'
           The handbook at https://connect.perxona.ai changed. This regenerates `docs/`, `llms.txt` and
@@ -62,6 +66,7 @@ jobs:
           To merge: skim the diff, then select **Enable auto-merge**.
           Do not push to this branch; a later run can overwrite it. Wording is fixed in the handbook.
           EOF
+          # shellcheck disable=SC2086 # a list of paths
           .github/scripts/propose-update.sh automation/regenerate-docs \
             'docs: regenerate from the handbook' "$RUNNER_TEMP/body.md" \
-            docs/en docs/zh-tw docs/ja llms.txt llms-full.txt
+            $GENERATED_PATHS

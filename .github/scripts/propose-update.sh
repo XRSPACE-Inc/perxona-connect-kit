@@ -5,8 +5,8 @@
 # An open pull request is left as it is. Without a change, closes both.
 #
 # Usage: propose-update.sh <branch> <title> <body-file> <path>...
-# Needs GITHUB_REPOSITORY, ASSIGNEE, and GH_TOKEN with contents, issues and
-# pull-requests write access.
+# Needs GITHUB_REPOSITORY, and GH_TOKEN with contents, issues and pull-requests
+# write access. ASSIGNEES is a comma-separated list of accounts.
 set -euo pipefail
 
 branch=$1 title=$2 body=$(cat "$3")
@@ -18,8 +18,10 @@ marker="<!-- $branch -->"
 open_pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&head=${GITHUB_REPOSITORY%%/*}:$branch" \
   --jq "[.[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\")][0].number // empty")
 # Anyone can write the marker in an issue, so only the workflow's own count.
-open_issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
-  --jq "[.[] | select(.pull_request == null and ((.body // \"\") | contains(\"$marker\")))][0].number // empty")
+issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+  --jq "[.[] | select(.user.login == \"github-actions[bot]\" and .pull_request == null
+    and ((.body // \"\") | contains(\"$marker\")))][0] // empty")
+open_issue=$(jq -r '.number' <<< "$issue")
 
 git add --all -- "$@"
 if git diff --cached --quiet; then
@@ -33,15 +35,34 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
+gh auth setup-git
+pushed=''
+if git fetch --quiet --depth=2 origin "refs/heads/$branch" 2> /dev/null &&
+  git diff --cached --quiet FETCH_HEAD -- "$@"; then
+  pushed=$(git rev-parse FETCH_HEAD)
+fi
+
 # A push with the workflow's token does not start the checks, so it would hold up
 # a pull request that already has auto-merge on, and change what was reviewed.
 # Whatever is newer gets its own issue on the first run after the merge.
 if [ -n "$open_pr" ]; then
-  echo "Pull request #$open_pr is open, so its branch is left alone."
+  if [ -n "$pushed" ]; then
+    echo "Pull request #$open_pr already has this change."
+  else
+    echo "::warning::Pull request #$open_pr is open and does not have the newest change. Merge or close it, then run this again."
+  fi
   exit 0
 fi
 
-gh auth setup-git
+# The issue names the commit only once it has the link, so a run that failed
+# halfway is finished here. A branch behind main is pushed again, because it may
+# conflict.
+if [ -n "$pushed" ] && [ "$(git rev-parse "$pushed^")" = "$(git rev-parse HEAD)" ] &&
+  jq -e --arg sha "$pushed" '.body | contains($sha)' <<< "$issue" > /dev/null; then
+  echo "Issue #$open_issue already proposes this change."
+  exit 0
+fi
+
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git switch --quiet --force-create "$branch"
@@ -53,7 +74,7 @@ git push --quiet --force origin "HEAD:refs/heads/$branch"
 if [ -z "$open_issue" ]; then
   issue_url=$(gh issue create --title "$title" --body "$body
 
-$marker" --assignee "$ASSIGNEE")
+$marker")
   open_issue=${issue_url##*/}
 fi
 
@@ -64,6 +85,18 @@ gh issue edit "$open_issue" --title "$title" --body "**[Create the pull request]
 
 $body
 
+The workflow pushed $(git rev-parse HEAD). Before merging, check that it is the pull request's only commit.
 Merging the pull request closes this issue.
 
 $marker"
+
+# Last, and not fatal: an account that cannot be assigned must not cost the link.
+# One at a time, because one bad name fails the whole call.
+IFS=', ' read -ra assignees <<< "${ASSIGNEES:-}"
+if [ ${#assignees[@]} = 0 ]; then
+  echo "::warning::Issue #$open_issue has no assignee. Set the repository variable UPDATE_ASSIGNEES."
+fi
+for assignee in ${assignees[@]+"${assignees[@]}"}; do
+  gh issue edit "$open_issue" --add-assignee "$assignee" ||
+    echo "::warning::Could not assign issue #$open_issue to $assignee. Check the repository variable UPDATE_ASSIGNEES."
+done
