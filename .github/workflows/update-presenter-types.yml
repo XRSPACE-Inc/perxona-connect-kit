@@ -47,9 +47,8 @@ jobs:
           Updates the Express sample's lockfile to \`@perxona/presenter-types\` $version, the latest on npm.
 
           To merge: wait for \`CI result\`, which type-checks the demos against this version. If it fails,
-          fix the demos in a separate pull request first. If a later run updates the pull request, its
-          checks wait for **Approve workflows to run**.
-          Do not push to this branch; the next run overwrites it.
+          fix the demos in a separate pull request first.
+          Do not push to this branch; a later run can overwrite it.
           EOF
           .github/scripts/propose-update.sh automation/presenter-types \
             "chore(express): update @perxona/presenter-types to $version" "$RUNNER_TEMP/body.md" \

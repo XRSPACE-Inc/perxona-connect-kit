@@ -41,9 +41,9 @@ each pushes a branch and opens an issue with a link that creates the pull reques
 | `Update presenter types` | `samples/express/package-lock.json`, to the latest `@perxona/presenter-types` |
 
 Enable auto-merge on the docs pull request after a look at the diff, and merge the other one by hand.
-While a pull request is open, later runs update it, and GitHub then holds its checks until someone
-with write access selects **Approve workflows to run**. Do not push to these branches, because the
-next run overwrites them. The issue closes on the first run after the merge.
+Merging closes the issue. While a pull request is open, later runs leave it alone, and a newer change
+gets its own issue after the merge. Do not push to these branches, because a later run can overwrite
+them.
 
 ## Sending a change
 

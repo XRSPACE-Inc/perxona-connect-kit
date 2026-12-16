@@ -2,7 +2,7 @@
 # Pushes the changes a scheduled workflow left in the working tree to <branch>,
 # and opens an issue with a link that creates the pull request. A person creates
 # it because GitHub Actions may not open pull requests in this organization.
-# An open pull request is updated instead. Without a change, closes both.
+# An open pull request is left as it is. Without a change, closes both.
 #
 # Usage: propose-update.sh <branch> <title> <body-file> <path>...
 # Needs GITHUB_REPOSITORY, ASSIGNEE, and GH_TOKEN with contents, issues and
@@ -33,40 +33,37 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-gh auth setup-git
-
-# Every push puts the pull request's checks back to waiting for approval, so an
-# open pull request that already has this content is left alone.
+# A push with the workflow's token does not start the checks, so it would hold up
+# a pull request that already has auto-merge on, and change what was reviewed.
+# Whatever is newer gets its own issue on the first run after the merge.
 if [ -n "$open_pr" ]; then
-  git fetch --quiet --depth=1 origin "$branch"
-  if git diff --cached --quiet FETCH_HEAD -- "$@"; then
-    echo "Pull request #$open_pr already has this change."
-    exit 0
-  fi
+  echo "Pull request #$open_pr is open, so its branch is left alone."
+  exit 0
 fi
 
+gh auth setup-git
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git switch --quiet --force-create "$branch"
 git commit --quiet --message "$title"
 git push --quiet --force origin "HEAD:refs/heads/$branch"
 
-if [ -n "$open_pr" ]; then
-  gh pr edit "$open_pr" --title "$title" --body "$body"
-  exit 0
+# The pull request closes the issue by its number, so the issue has to exist
+# before the link can be written.
+if [ -z "$open_issue" ]; then
+  issue_url=$(gh issue create --title "$title" --body "$body
+
+$marker" --assignee "$ASSIGNEE")
+  open_issue=${issue_url##*/}
 fi
 
-query=$(jq -rn --arg title "$title" --arg body "$body" '"title=\($title | @uri)&body=\($body | @uri)"')
-issue_body="**[Create the pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1&$query)**
+query=$(jq -rn --arg title "$title" --arg body "$body
+
+Closes #$open_issue" '"title=\($title | @uri)&body=\($body | @uri)"')
+gh issue edit "$open_issue" --title "$title" --body "**[Create the pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1&$query)**
 
 $body
 
-The next run after the merge closes this issue.
+Merging the pull request closes this issue.
 
 $marker"
-
-if [ -n "$open_issue" ]; then
-  gh issue edit "$open_issue" --title "$title" --body "$issue_body"
-else
-  gh issue create --title "$title" --body "$issue_body" --assignee "$ASSIGNEE"
-fi

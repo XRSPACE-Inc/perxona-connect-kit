@@ -17,7 +17,8 @@ printf '%s\\n' "$*" >> "$STUB/calls"
 case "$1 $2" in
   'api '*/pulls*) jq -r "$4" "$STUB/pulls.json" ;;
   'api '*/issues*) jq -r "$4" "$STUB/issues.json" ;;
-  'issue create' | 'issue edit') printf '%s' "$*" > "$STUB/issue" ;;
+  'issue edit') printf '%s' "$*" > "$STUB/issue" ;;
+  'issue create') echo "https://github.com/$GITHUB_REPOSITORY/issues/12" ;;
 esac
 `;
 
@@ -86,24 +87,16 @@ test('opens nothing without a change', () => {
 });
 
 test('pushes only the given paths and opens an issue', () => {
-  assert.deepEqual(run('new\n'), ['issue create --title']);
+  assert.deepEqual(run('new\n'), ['issue create --title', 'issue edit 12']);
   assert.equal(git('diff', '--name-only', 'origin/main', remoteHead()), 'page.md');
 });
 
-test('does not push again while the open pull request has the same content', () => {
+test('leaves an open pull request and its branch alone', () => {
   run('new\n');
   const before = remoteHead();
   setPulls({ number: 7, repo: REPO });
-  assert.deepEqual(run('new\n'), []);
+  assert.deepEqual(run('newer\n'), []);
   assert.equal(remoteHead(), before);
-});
-
-test('updates the open pull request when the content changed', () => {
-  run('new\n');
-  const before = remoteHead();
-  setPulls({ number: 7, repo: REPO });
-  assert.deepEqual(run('newer\n'), ['pr edit 7']);
-  assert.notEqual(remoteHead(), before);
 });
 
 test('closes the open pull request once main matches the source', () => {
@@ -119,7 +112,7 @@ test('links to a prefilled pull request and marks the issue as its own', () => {
   const link = new URL(issue.match(/\((https:[^)]+)\)/)[1]);
   assert.equal(link.pathname, `/${REPO}/compare/main...${BRANCH}`);
   assert.equal(link.searchParams.get('title'), 'docs: update');
-  assert.equal(link.searchParams.get('body'), 'Reads `a` & b');
+  assert.equal(link.searchParams.get('body'), 'Reads `a` & b\n\nCloses #12');
   assert.ok(issue.includes(`<!-- ${BRANCH} -->`));
 });
 
@@ -136,7 +129,7 @@ test('closes the open issue once main matches the source', () => {
 test("leaves a fork's pull request from a branch of the same name alone", () => {
   setPulls({ number: 5, repo: 'someone/kit' }, { number: 6, repo: null });
   assert.deepEqual(run(), []);
-  assert.deepEqual(run('new\n'), ['issue create --title']);
+  assert.deepEqual(run('new\n'), ['issue create --title', 'issue edit 12']);
   setPulls({ number: 5, repo: 'someone/kit' }, { number: 7, repo: REPO });
-  assert.deepEqual(run('newer\n'), ['pr edit 7']);
+  assert.deepEqual(run('newer\n'), []);
 });
