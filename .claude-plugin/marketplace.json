@@ -11,7 +11,7 @@
     {
       "name": "perxona-connect",
       "source": "./integrations/claude/plugin",
-      "description": "Build talking 3D avatar apps and give AI agents a face with Perxona Connect Kit.",
+      "description": "Give AI agents a face: write the code that adds a Perxona 3D avatar to your app with Perxona Connect Kit.",
       "version": "1.0.1",
       "category": "development"
     }

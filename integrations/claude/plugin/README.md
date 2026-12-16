@@ -1,25 +1,28 @@
 # Perxona Connect Kit
 
-Give your AI agent a face. This plugin teaches Claude to build apps with a talking 3D avatar from
+Give your AI agent a face. This plugin teaches Claude to write the code that connects your app to
 [Perxona Connect Kit](https://github.com/XRSPACE-Inc/perxona-connect-kit): the `<sv-presenter>`
-web component, which speaks any text with lip-sync, emotion and gestures, and the Perxona Connect
-API behind it.
+web component, which shows a Perxona 3D avatar that presents your app's text with lip-sync, emotion
+and gestures, and the Perxona Connect API behind it.
 
 ## What you can ask for
 
-- "Build a single HTML page where a talking avatar welcomes visitors to my bakery."
-- "Add a Perxona avatar to my React app that speaks each reply from our `/api/chat` route."
-- "Give my existing chatbot a face and a voice."
-- "Build a 3D interview coach that asks questions out loud and reacts to my answers."
+- "Build a single HTML page where a Perxona avatar welcomes visitors to my bakery."
+- "Add a Perxona avatar to my React app that presents each reply from our `/api/chat` route."
+- "Give my existing chatbot a Perxona avatar."
+- "Build a 3D interview coach whose avatar presents each question and reacts to my answers."
 
 Claude follows the kit's rules: which of the two API keys goes where, the order the avatar starts
-up in, unlocking sound from a click, and the errors to handle.
+up in, starting playback from a click, and the errors to handle.
 
 ## What it contains
 
 One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)).
 It is instructions only. The plugin has no MCP server, commands, agents, hooks or scripts, and runs
-nothing by itself.
+nothing by itself. It generates no audio, images or video. The avatar and its animation come from
+the Perxona service that your app connects to, under your own Perxona account. The audio the
+avatar plays is your choice: a Perxona voice, or audio your app supplies, such as a pre-recorded
+clip.
 
 ## What it reads and sends
 
