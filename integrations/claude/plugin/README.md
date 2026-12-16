@@ -17,28 +17,23 @@ up in, starting playback from a click, and the errors to handle.
 
 ## What it contains
 
-One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)),
-and the three code templates it starts from, in
-[`skills/perxona-connect/assets/`](skills/perxona-connect/assets/):
-
-- `starter/avatar.html`, a browser-only starter page
-- `react/PerxonaAvatar.tsx`, a React avatar component
-- `supabase/functions/perxona-chat/index.ts`, a serverless chatbot relay
-
-Claude copies a template into your project and adapts it. The plugin has no MCP server,
-commands, agents, hooks or scripts, and runs nothing by itself. It generates no audio, images or video. The avatar and its animation come from
-the Perxona service that your app connects to, under your own Perxona account. The audio the
-avatar plays is your choice: a Perxona voice, or audio your app supplies, such as a pre-recorded
-clip.
+One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)).
+It is instructions only, written in Markdown. The plugin has no MCP server, commands, agents,
+hooks, scripts or code files, and runs nothing by itself. It generates no audio, images or
+video. The avatar and its animation come from the Perxona service that your app connects to,
+under your own Perxona account. The audio the avatar plays is your choice: a Perxona voice, or
+audio your app supplies, such as a pre-recorded clip.
 
 ## What it reads and sends
 
-The plugin stores no data, sends nothing to any service and downloads nothing. Its instructions
-and templates are all in the plugin itself.
+The plugin stores no data, sends nothing to any service and downloads nothing. All its
+instructions are in `SKILL.md`.
 
 The code Claude writes for you calls `console.perxona.ai` and loads the avatar engine from
 `cdn.perxona.ai`, using API keys you create in the Perxona Console. Do not paste keys into the
 chat. The **publishable** key is meant for web pages; the **secret** key belongs on a server only.
+The Perxona service handles your data under the
+[Perxona privacy policy](https://www.perxona.ai/legal/privacy-policy).
 
 ## Requirements
 

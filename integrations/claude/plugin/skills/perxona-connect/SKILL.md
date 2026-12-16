@@ -13,9 +13,9 @@ This skill helps you write the integration code; it generates no media itself. T
 is the `<sv-presenter>` web component; the server part is the Connect API.
 Repo: https://github.com/XRSPACE-Inc/perxona-connect-kit
 
-Everything this skill needs is in this folder: this file and the templates under `assets/`. Do
-not download other files to follow. For anything this skill does not cover, point the user to
-the developer handbook at https://connect.perxona.ai.
+Everything this skill needs is in this file. Do not download other files to follow. For
+anything this skill does not cover, point the user to the developer handbook at
+https://connect.perxona.ai.
 
 ## The one rule: two keys
 
@@ -36,26 +36,20 @@ the developer handbook at https://connect.perxona.ai.
 
 ## Pick the path
 
-The templates in this skill's `assets/` folder:
-
-| File | What it is |
-| --- | --- |
-| `assets/starter/avatar.html` | One HTML page, no server, publishable key only |
-| `assets/react/PerxonaAvatar.tsx` | React component, publishable key only |
-| `assets/supabase/functions/perxona-chat/index.ts` | Serverless relay that holds the secret key for a Perxona chatbot |
+Write the code from this file: it has every step and rule the integration needs.
 
 1. **No backend** (static page, an app builder, a hackathon prototype, a file the user downloads):
-   use the publishable key directly in the page. Copy `assets/starter/avatar.html` (plain HTML)
-   or `assets/react/PerxonaAvatar.tsx` (React) into the user's project and keep its logic; do
-   not rewrite the loader.
-2. **They need a Perxona chatbot without a server of their own**: a serverless relay holds
-   the secret key. Start from `assets/supabase/functions/perxona-chat/index.ts`
-   (Supabase/Deno; port it to the user's platform if needed).
-3. **The user has a server**: use one of the browser templates above for the page, and put
-   every call that needs the secret key in a server route of their own, shaped like the relay.
-   If the user is already working in a clone of the perxona-connect-kit repo, its
-   `samples/express/public/demos/embed/` is a fuller example (a few hundred lines). Do not
-   fork `demos/studio/`: it is a tool of well over a thousand lines, not a template.
+   use the publishable key directly in the page. Write one HTML file, or one component in the
+   user's framework, that follows "Integration, in order" below.
+2. **A Perxona chatbot, or anything else that needs the secret key**: only server code holds
+   the secret key, which the user sets in their hosting platform's secret settings, never in
+   code or in the chat. A small server route or serverless function accepts the conversation,
+   calls the chatbot endpoint in "Giving it a brain" below, and returns `{ reply_text }` to the
+   page. Cap the request size, and tell the user that the route spends credits until real
+   authorization sits in front of it.
+3. **The user is already working in a clone of the perxona-connect-kit repo**: its
+   `samples/express/public/demos/embed/` is a fuller example (a few hundred lines). Do not fork
+   `demos/studio/`: it is a tool of well over a thousand lines, not a template.
 
 In a chat app's preview (a claude.ai artifact, for example), the presenter engine from
 `cdn.perxona.ai` usually cannot load. Write a complete `.html` file for the user to download
