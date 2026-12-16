@@ -30,19 +30,20 @@ Perxona outside this repository. If one of them is wrong,
 [open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues). Do not add a copy of the
 contract here: link to the published one, which always matches production.
 
-### Pull requests opened by a workflow
+### Updates proposed by a workflow
 
-Two workflows run every day, and can be started by hand from the Actions tab. Each opens a pull
-request only when something changed, updates it while it is open, and closes it if `main` catches up
-first:
+Two workflows run every day, and can be started by hand from the Actions tab. When something
+changed, each pushes a branch and opens an issue, and closes the issue if `main` catches up first:
 
-| Workflow | What its pull request changes |
+| Workflow | What it updates |
 | --- | --- |
 | `Regenerate docs` | `docs/en/`, `docs/zh-tw/`, `docs/ja/`, `llms.txt` and `llms-full.txt`, from the production handbook |
 | `Update presenter types` | `samples/express/package-lock.json`, to the latest `@perxona/presenter-types` |
 
-GitHub holds the checks on these pull requests until someone with write access selects **Approve
-workflows to run**. Do not push to their branches, because the next run overwrites them.
+Someone with write access selects **Create the pull request** in the issue, reads the diff, and selects
+**Enable auto-merge**. Merging closes the issue. While that pull request is open the workflow leaves it
+alone; a newer change gets its own issue after the merge. Do not push to these branches, because a later
+run can overwrite them.
 
 ## Sending a change
 

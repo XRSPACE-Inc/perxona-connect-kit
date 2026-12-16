@@ -1,8 +1,9 @@
 name: Update presenter types
 
 # Moves the Express sample's lockfile to the newest @perxona/presenter-types on
-# npm and opens a pull request when it changed. CI then type-checks the demos
-# against it. Runs only on a schedule or by hand, never on a fork's code.
+# npm and opens an issue that links to the pull request to create when it
+# changed. CI on that pull request type-checks the demos against it. Runs only on
+# a schedule or by hand, never on a fork's code.
 on:
   schedule:
     - cron: '37 1 * * *'
@@ -21,7 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
+      issues: write
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -36,7 +38,7 @@ jobs:
         working-directory: samples/express
         run: npm update @perxona/presenter-types --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Open or update the pull request
+      - name: Push the update and open an issue
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -44,9 +46,8 @@ jobs:
           cat > "$RUNNER_TEMP/body.md" <<EOF
           Updates the Express sample's lockfile to \`@perxona/presenter-types\` $version, the latest on npm.
 
-          To merge: select **Approve workflows to run** and wait for \`CI result\`, which type-checks the
-          demos against this version. If it fails, fix the demos in a separate pull request first.
-          Do not push to this branch; the next run overwrites it.
+          \`CI result\` type-checks the demos against this version. If it fails, fix the demos in a separate
+          pull request first.
           EOF
           .github/scripts/propose-update.sh automation/presenter-types \
             "chore(express): update @perxona/presenter-types to $version" "$RUNNER_TEMP/body.md" \

@@ -1,8 +1,9 @@
 name: Regenerate docs
 
 # Rebuilds docs/, llms.txt and llms-full.txt from the production handbook and
-# opens a pull request when they changed. The handbook is public, so no secret is
-# needed. Runs only on a schedule or by hand, never on a fork's code.
+# opens an issue that links to the pull request to create when they changed. The
+# handbook is public, so no secret is needed. Runs only on a schedule or by hand,
+# never on a fork's code.
 on:
   schedule:
     - cron: '17 1 * * *'
@@ -21,7 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
+      issues: write
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -40,16 +42,14 @@ jobs:
             https://connect.perxona.ai/ --output "$RUNNER_TEMP/handbook.html"
           "$RUNNER_TEMP/venv/bin/python" tools/handbook-to-markdown/handbook2md.py "$RUNNER_TEMP/handbook.html" .
 
-      - name: Open or update the pull request
+      - name: Push the update and open an issue
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/body.md" <<'EOF'
           The handbook at https://connect.perxona.ai changed. This regenerates `docs/`, `llms.txt` and
           `llms-full.txt` from it with `tools/handbook-to-markdown/`.
-
-          To merge: read the diff, select **Approve workflows to run**, and wait for `CI result`.
-          Do not push to this branch; the next run overwrites it. Wording is fixed in the handbook.
+          Wording is fixed in the handbook, not here.
           EOF
           .github/scripts/propose-update.sh automation/regenerate-docs \
             'docs: regenerate from the handbook' "$RUNNER_TEMP/body.md" \

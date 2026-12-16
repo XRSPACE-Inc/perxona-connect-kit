@@ -186,7 +186,7 @@ jobs:
       - name: Shellcheck
         run: shellcheck .github/scripts/*.sh
 
-      - name: Test the pull request script
+      - name: Test the update script
         run: node --test .github/scripts/*.test.mjs
 
       - name: Install the converter's dependencies
