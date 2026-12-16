@@ -30,19 +30,27 @@ Perxona outside this repository. If one of them is wrong,
 [open an issue](https://github.com/XRSPACE-Inc/perxona-connect-kit/issues). Do not add a copy of the
 contract here: link to the published one, which always matches production.
 
-### Pull requests opened by a workflow
+### Updates proposed by a workflow
 
-Two workflows run every day, and can be started by hand from the Actions tab. Each opens a pull
-request only when something changed, updates it while it is open, and closes it if `main` catches up
-first:
+Two workflows run every day, and can be started by hand from the Actions tab. When something changed,
+each pushes a branch and opens an issue with a link that creates the pull request:
 
 | Workflow | What its pull request changes |
 | --- | --- |
 | `Regenerate docs` | `docs/en/`, `docs/zh-tw/`, `docs/ja/`, `llms.txt` and `llms-full.txt`, from the production handbook |
 | `Update presenter types` | `samples/express/package-lock.json`, to the latest `@perxona/presenter-types` |
 
-GitHub holds the checks on these pull requests until someone with write access selects **Approve
-workflows to run**. Do not push to their branches, because the next run overwrites them.
+Enable auto-merge on the docs pull request after a look at the diff, and merge the other one by hand.
+Merging closes the issue. While a pull request is open, later runs leave it alone, and a newer change
+gets its own issue after the merge. If it is out of date or has a conflict, close it, and the next run
+proposes the change again. Do not push to these branches, because a later run can overwrite them.
+
+`Regenerate docs` fails when a page disappears or loses more than half its text. See
+[`tools/handbook-to-markdown/`](tools/handbook-to-markdown/README.md#when-a-page-is-lost) for what to
+do then.
+
+The issues are assigned to the accounts in the repository variable `UPDATE_ASSIGNEES`, separated by
+commas. GitHub cannot assign an issue to a team.
 
 ## Sending a change
 
