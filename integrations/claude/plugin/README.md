@@ -17,22 +17,24 @@ up in, starting playback from a click, and the errors to handle.
 
 ## What it contains
 
-One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)).
-It is instructions only. The plugin has no MCP server, commands, agents, hooks or scripts, and runs
-nothing by itself. It generates no audio, images or video. The avatar and its animation come from
+One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)),
+and the three code templates it starts from, in
+[`skills/perxona-connect/assets/`](skills/perxona-connect/assets/):
+
+- `starter/avatar.html`, a browser-only starter page
+- `react/PerxonaAvatar.tsx`, a React avatar component
+- `supabase/functions/perxona-chat/index.ts`, a serverless chatbot relay
+
+Claude copies a template into your project and adapts it. The plugin has no MCP server,
+commands, agents, hooks or scripts, and runs nothing by itself. It generates no audio, images or video. The avatar and its animation come from
 the Perxona service that your app connects to, under your own Perxona account. The audio the
 avatar plays is your choice: a Perxona voice, or audio your app supplies, such as a pre-recorded
 clip.
 
 ## What it reads and sends
 
-The plugin stores no data and sends nothing to any service. While helping you, Claude may read
-these public files from the kit's GitHub repository, so the code it writes matches the kit:
-
-- `llms-full.txt`, the full developer handbook
-- `integrations/starter/avatar.html`, a browser-only starter page
-- `integrations/react/PerxonaAvatar.tsx`, a React avatar component
-- `integrations/supabase/functions/perxona-chat/index.ts`, a serverless chatbot relay
+The plugin stores no data, sends nothing to any service and downloads nothing. Its instructions
+and templates are all in the plugin itself.
 
 The code Claude writes for you calls `console.perxona.ai` and loads the avatar engine from
 `cdn.perxona.ai`, using API keys you create in the Perxona Console. Do not paste keys into the
