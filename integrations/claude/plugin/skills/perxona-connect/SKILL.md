@@ -1,13 +1,17 @@
 ---
 name: perxona-connect
-description: Build apps and AI agents with a talking 3D avatar using Perxona Connect Kit (the sv-presenter web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a face or voice, build a talking-avatar app, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo or its Express sample.
+description: Write the integration code that adds a Perxona 3D avatar to apps and AI agents with Perxona Connect Kit (the sv-presenter web component and the Perxona Connect API). Use when the user wants to add a Perxona avatar, give an AI agent a Perxona avatar as its face, wire present() / initializeWithConnectKey(), handle Connect API keys, or build on the perxona-connect-kit repo or its Express sample.
 ---
 
 # Perxona Connect Kit
 
-Perxona gives an AI agent a face: a 3D avatar that speaks any text with lip-sync, emotion and
-gestures. The browser part is the `<sv-presenter>` web component; the server part is the Connect
-API. Repo: https://github.com/XRSPACE-Inc/perxona-connect-kit
+Perxona gives an AI agent a face: a 3D avatar, run by the Perxona service, that presents the text
+your app sends it with lip-sync, emotion and gestures. The audio is either a Perxona voice
+(`voiceId` with `present()`) or audio the app supplies, such as a pre-recorded clip
+(`presentWithAudio()`).
+This skill helps you write the integration code; it generates no media itself. The browser part
+is the `<sv-presenter>` web component; the server part is the Connect API.
+Repo: https://github.com/XRSPACE-Inc/perxona-connect-kit
 
 Full reference when you need exact fields:
 https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/llms-full.txt
@@ -16,7 +20,7 @@ https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/llms-full
 
 | Key | Where it lives | Can do |
 | --- | --- | --- |
-| **Publishable** | Browser. Meant to be readable. | Read avatars, scenes, voices, motions. Make the avatar speak. |
+| **Publishable** | Browser. Meant to be readable. | Read avatars, scenes, voices, motions. Send text to the avatar with `present()`. |
 | **Secret** | Server only. Never in frontend code, chat, logs or a commit. | Everything above, plus chat with or manage Perxona chatbots, read credit usage. |
 
 - Both start with `pxc_` and look identical. The upstream accepts either in either slot, so a
@@ -70,7 +74,7 @@ presenter.addEventListener("PRESENTER_STATUS", (e) => {
 });
 presenter.addEventListener("CONNECT_KEY_REJECTED", () => showKeyError()); // never retry
 
-// 4. Target: avatar + scene go together; present() needs a voice. If the user gave no IDs,
+// 4. Target: avatar + scene go together; present() needs a voiceId. If the user gave no IDs,
 //    read the first of each with the publishable key:
 //    GET /assets/avatars → items[].avatar_id, GET /assets/scenes → items[].scene_id,
 //    GET /voices → items[].id   (paged: ?page=&size=, size max 100)
@@ -78,24 +82,27 @@ await presenter.initializeWithConnectKey(publishableKey, { avatarId, sceneId, vo
 
 // 5. In the click/submit handler, FIRST, before any await:
 await presenter.resumeAudioPlayback();
-// 6. Then get the reply from any brain and speak it.
+// 6. Then get the reply from any brain and present it.
 const result = await presenter.present(replyText);
 if (!result.success) console.warn(result.code, result.message);
 ```
 
 Facts that cause most bugs:
 
-- An avatar that speaks on page load cannot exist. Until `resumeAudioPlayback()` has run from a
-  user gesture, `present()` returns `AUDIO_CONTEXT_UNAVAILABLE`. Put a Start/Talk button first.
+- The avatar cannot start presenting on page load: browsers block playback until a user gesture.
+  Until `resumeAudioPlayback()` has run from one, `present()` returns `AUDIO_CONTEXT_UNAVAILABLE`.
+  Put a Start button first.
 - `present()` never rejects. Always check `result.success`. It resolves when queued; wait for
-  the `ALL_PERFORMANCE_FINISHED` event to know speech ended.
+  the `ALL_PERFORMANCE_FINISHED` event to know the presentation ended.
 - `presenter.setThinking(true/false)` shows a thinking pose while the agent works.
-- `presenter.interruptPresentation()` stops speech and clears the queue.
+- `presenter.interruptPresentation()` stops the current presentation and clears the queue.
 - `presenter.playMotion(motionId)` plays one motion now. Motion IDs come from
   `GET /assets/avatars/{id}/motions`; IDs not in that list do nothing.
-- `presenter.presentWithAudio(arrayBuffer, text)` plays your own TTS audio with lip-sync.
+- `presenter.presentWithAudio(arrayBuffer, text)` plays audio that your app supplies, such as a
+  pre-recorded clip (a complete WAV or MP3 file), with lip-sync.
 - Transparent background comes only from a scene tagged `background:transparent`.
-- The speech token refreshes inside the widget. The Connect key itself is never refreshed.
+- The session token that `initializeWithConnectKey()` mints refreshes inside the widget. The
+  Connect key itself is never refreshed.
 
 ## Giving it a brain
 
@@ -108,8 +115,8 @@ The avatar only needs text. Any of these:
   response `{ reply_text }`. Never call it from the browser.
 - Scripted text the app already has.
 
-Ask the LLM for plain spoken sentences (no Markdown, lists or emoji) and keep replies to one to
-three sentences: everything in the reply is read aloud.
+Ask the LLM for plain sentences (no Markdown, lists or emoji) and keep replies to one to three
+sentences: the avatar presents the whole reply, symbols included.
 
 ## Errors
 
@@ -117,8 +124,8 @@ three sentences: everything in the reply is read aloud.
   no subscription. Show a fixed, friendly sentence pointing to the Console's Subscription
   page; never show `details` (it contains the organization id). Only chatbot chat is metered.
 - `CONNECT_KEY_REJECTED`: revoked, expired, wrong domain, or wrong key type. Fix in the Console.
-- A voice must speak the reply's language: `GET /voices?language=ja` (short codes, never
-  `ja-JP`). An empty `languages` array means unknown, not none.
+- Pick a `voiceId` whose language matches the reply: `GET /voices?language=ja` (short codes,
+  never `ja-JP`). An empty `languages` array means unknown, not none.
 
 ## Security checklist before you finish
 
