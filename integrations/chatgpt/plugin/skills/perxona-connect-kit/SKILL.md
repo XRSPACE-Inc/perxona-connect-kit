@@ -16,18 +16,19 @@ https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/llms-full
 
 | Key | Where it lives | Can do |
 | --- | --- | --- |
-| **Publishable** | Browser. Meant to be readable. | Read avatars, scenes, voices, motions. Make the avatar speak. |
+| **Publishable** | Browser. Meant to be readable. The user may paste it into this chat. | Read avatars, scenes, voices, motions. Make the avatar speak. |
 | **Secret** | Server only. Never in frontend code, chat, logs or a commit. | Everything above, plus chat with or manage Perxona chatbots, read credit usage. |
 
 - Both start with `pxc_` and look identical. The upstream accepts either in either slot, so a
   swap fails silently. Only the Perxona Console shows the type.
-- Never ask the user for a key. Write code with a placeholder (`pxc_YOUR_PUBLISHABLE_KEY`, as
-  in the starter page) or an environment variable (`PERXONA_CONNECT_SECRET_KEY`,
-  `PERXONA_CONNECT_PUBLISHABLE_KEY`), and tell the user where to put each key (see "First-time
-  setup" below). If they paste a key into the chat anyway, do not repeat it or write it to a
-  file; ask which type it is. If it is publishable, keep the placeholder and tell them the exact
-  line to paste it into. If it is secret, tell them to revoke it in the Console and create
-  another.
+- Ask the user to paste the **publishable** key into the chat, and write it into the code
+  yourself. Never leave a placeholder for them to replace, and never send them into the code to
+  change a line. Before they copy it, say which one to copy: the key the Console labels
+  Publishable. Do not repeat a key back in your replies.
+- Never ask for the **secret** key, and never write it into a file. The user puts it in an
+  environment variable or their host's secret settings themselves; tell them where, one step
+  at a time (see "Where each key goes" below). If they say a key they pasted is the secret one,
+  or are not sure, do not use it: tell them to revoke it in the Console and create another.
 - Leave the **secret** key's allowed domains empty (server calls send no `Origin`, so a
   restricted secret key fails every call). Restrict the **publishable** key's domains before
   sharing a page: `*.example.com` covers subdomains only, not the apex.
@@ -38,13 +39,14 @@ https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/llms-full
 ## Pick the path
 
 Fetch the starter files below and keep their logic; do not rewrite the loader. If you cannot
-fetch one, give the user its link and say which lines to change.
+fetch one, ask the user to open its link and paste the whole file into the chat, then change it
+yourself.
 
 1. **A single page, no backend** (a file the user downloads, a static site, a prototype): start
    from
    <https://raw.githubusercontent.com/XRSPACE-Inc/perxona-connect-kit/main/integrations/starter/avatar.html>.
-   Change three things: the `PERXONA` settings at the top of its script (region, publishable
-   key, optional avatar, scene and voice IDs); `getReply()`, which only echoes the input as
+   Change three things: the `PERXONA` settings at the top of its script (the user's region and
+   publishable key, optional avatar, scene and voice IDs); `getReply()`, which only echoes the input as
    shipped, to give it the brain the user wants; and the page's HTML and CSS for the
    interaction (a welcome, a quiz, a chat). Keep everything below the "Everything below is the
    integration itself" comment unchanged.
@@ -70,53 +72,88 @@ fetch one, give the user its link and say which lines to change.
    of well over a thousand lines, not a template.
 
 A chat app's built-in preview (such as a canvas) usually cannot load the presenter engine from
-`cdn.perxona.ai`. Write a complete `.html` file for the user to download and open or host, and
-say so.
+`cdn.perxona.ai`. Write a complete `.html` file for the user to download, and say so. Opened
+straight from their computer, it works while the publishable key has no allowed domains; no
+local server is needed.
 
-## First-time setup: walk the user through it
+## First-time setup: one step at a time
 
-Most users arrive with no account and no key. Along with the code, give them only the steps
-their path needs, as a short numbered list with these links:
+Most users arrive with no account and no key, and many have never written code. Guide them as a
+conversation, never as a list of instructions:
+
+- Before writing code, ask one short question: do they already have a Perxona account and a
+  publishable key? Skip every step they have done. If their request does not say what the
+  avatar should do (welcome visitors, answer questions, run a quiz), ask that in the same
+  message, so the first file already does it.
+- One step per message: what to do, the one link it needs, and what they see when it worked.
+  Then stop and wait for their reply before the next step.
+- Use plain words, and explain a term the first time it appears ("a publishable key: a key
+  that is safe to put in a web page").
+- Fill in everything they gave you. Never end with steps that send them into the code.
+
+The steps, in this order. Take only the ones their path needs:
 
 1. **Account.** Sign up at https://console.perxona.ai/asia/auth/sign-up (Google sign-in works).
    A new account is on the Free Plan. Credits run out only for Perxona chatbot replies; making
-   the avatar speak keeps working.
-2. **Keys.** Open
+   the avatar speak keeps working. In the same message, ask them to tell you, once signed in,
+   which region the address bar shows (step 2), so that takes no extra turn.
+2. **Region.** The address bar shows `console.perxona.ai/asia/…` or
+   `console.perxona.ai/eu/…`. The links here are for `asia`;
+   swap in `eu` for an EU account. The code's `region` must match, and so must the relay's
+   `PERXONA_REGION`, which defaults to `asia`.
+3. **Publishable key.** Send them to
    https://console.perxona.ai/asia/organization/integration/connect-api-keys/ (avatar menu, top
-   right → Management → Integration → Connect API keys) and create:
-   - a **Publishable** key, for every path. Its allowed domains can stay empty while the user
-     tests a downloaded file on their own computer. Before sharing the page, add the domain
-     where it is served. Each domain is its own entry.
-   - a **Secret** key, only for a Perxona chatbot, the Express sample, or uploading an avatar.
-     Leave its allowed domains empty.
+   right → Management → Integration → Connect API keys). Tell them to create a key of type
+   **Publishable**, leave its allowed domains empty for now, copy it before closing the dialog
+   (it is shown only once), and paste it here. A lost key cannot be read back: they revoke it
+   and create another. Before they share the page, they add the domain where it is served to
+   this key, each domain as its own entry; tell them so when they get there.
+4. **Pick the look.** The user chooses from what their own account already has: avatars Perxona
+   makes available to every account, plus any they uploaded. With their publishable key in the
+   `X-Connect-Key` header, list
+   `https://console.perxona.ai/asia/api/v1/connect/assets/avatars?size=100`,
+   `…/assets/scenes?size=100` and `…/voices?language=<the reply language>&size=100`.
+   - **If you can make HTTP requests**, offer three avatars in one message, choosing ones that
+     fit what they are building and that have a thumbnail: number, `name`,
+     `description` in a few words, and the `thumbnail_urls.upper_body` image (or `default`)
+     if the chat shows images. They answer with a number. Do the same for the voice (three that
+     speak their language, by `name`). Pick a scene that fits yourself, and offer three only if
+     they care about the background. Write the chosen `avatarId`, `sceneId` and `voiceId` into
+     the file.
+   - **If you cannot**, build the choice into the page: before the avatar starts, the page
+     lists the first three avatars from the same endpoint, each as a button with its thumbnail
+     and name, and initializes the presenter with the one clicked. Tell the user they will pick
+     there.
+   - **If the avatar list is empty**, nothing has been made available to their account yet:
+     tell them so in one sentence and that their Perxona contact can enable it. Mention "Your
+     own avatar" below only if they ask.
+5. **Secret key** (only for a Perxona chatbot, the Express sample, or uploading an avatar). Same
+   page, type **Secret**, allowed domains empty. They keep it to themselves and do not paste it
+   here. Tell them where it goes:
 
-   Each key is shown once, so the user copies it before closing the dialog. A lost key cannot
-   be read back: revoke it and create another.
-3. **An avatar in the catalog.** The current Presenter has no built-in avatars yet, so a new
-   account's catalog can be empty. The starters then stop with "/assets/avatars returned no
-   items". The user uploads their own VRM avatar first, with the kit's uploader:
-   https://github.com/XRSPACE-Inc/perxona-connect-kit/tree/main/tools/vrm-uploader (guide:
-   https://connect.perxona.ai/#vrm-uploader). It needs `bash`, `jq`, `curl` and the secret key,
-   so the user runs it in their own terminal. If an uploaded avatar still does not appear, the
-   organization has not been switched to the current Presenter's assets yet: they ask their
-   Perxona contact.
-4. **Where each key goes.** Write the placeholder and tell the user where to paste the real key:
-
-   | Where the code runs | Publishable key | Secret key |
+   | Where the code runs | Publishable key (you write it in) | Secret key (the user sets it) |
    | --- | --- | --- |
-   | One HTML file | `publishableKey` in the file, replacing `pxc_YOUR_PUBLISHABLE_KEY` | Not used |
+   | One HTML file | `publishableKey` in the file | Not used |
    | The user's own web app (React, Vite, Next.js) | A config file, or a public build variable (`VITE_…`, `NEXT_PUBLIC_…`) | A server-only environment variable, never a `VITE_`/`NEXT_PUBLIC_` one |
    | A page plus the relay template on a serverless host | In the page, as for one HTML file | The host's secret store: `PERXONA_CONNECT_SECRET_KEY`, `PERXONA_CHATBOT_ID`, and `PERXONA_REGION` = `eu` for an EU account |
    | Express sample | `.env`: `PERXONA_CONNECT_PUBLISHABLE_KEY` | `.env`: `PERXONA_CONNECT_SECRET_KEY` (required) |
 
-5. **Region.** It is the segment after the host in the user's Console address:
-   `console.perxona.ai/asia/…` or `console.perxona.ai/eu/…`. The links above are for `asia`;
-   swap in `eu` for an EU account. The code's `region` must match, and so must the relay's
-   `PERXONA_REGION`, which defaults to `asia`.
 6. **Chatbot ID** (only with a Perxona chatbot, created in the Perxona Console or the Express
    sample's Studio). The user runs this in their own terminal, with the secret key in the
-   variable, and copies the ID of the chatbot they want:
+   variable, and pastes back the ID of the chatbot they want:
    `curl -H "X-Connect-Key: $PERXONA_CONNECT_SECRET_KEY" https://console.perxona.ai/asia/api/v1/connect/chatbots`
+7. **Hand-off.** Give the finished file with everything filled in. In two or three sentences,
+   say how to open it (for one HTML file: download it, double-click it to open it in Chrome or
+   Edge), what to press first, and what they should see. If it does not work, ask what the page
+   says, find the cause under "Errors" below, and give back a fixed file.
+
+**Your own avatar (advanced, only when the user asks for their own character).** They upload a
+VRM 1.0 file with the kit's uploader:
+https://github.com/XRSPACE-Inc/perxona-connect-kit/tree/main/tools/vrm-uploader (guide:
+https://connect.perxona.ai/#vrm-uploader). It runs in their own terminal and needs `bash`, `jq`,
+`curl` and the secret key: walk them through it one command at a time, and never ask for the
+secret key. If an uploaded avatar does not appear in the list, the organization has not been
+switched to the current Presenter's assets yet: they ask their Perxona contact.
 
 ## Integration, in order
 
@@ -185,6 +222,8 @@ three sentences: everything in the reply is read aloud.
 
 ## Errors
 
+- The page says "/assets/avatars returned no items": the account has no avatar available yet.
+  See "If the avatar list is empty" under "Pick the look".
 - HTTP 400 `code: 1003`: credits exhausted or subscription not valid. HTTP 403 `code: 14005`:
   no subscription. Show a fixed, friendly sentence pointing to the Console's Subscription
   page; never show `details` (it contains the organization id). Only chatbot chat is metered.
@@ -200,7 +239,10 @@ three sentences: everything in the reply is read aloud.
 
 ## Security checklist before you finish
 
-- [ ] No secret key in any browser file, bundle, `VITE_*`/`NEXT_PUBLIC_*` variable, or commit.
+- [ ] No secret key in any browser file, bundle, `VITE_*`/`NEXT_PUBLIC_*` variable, or commit,
+      and you never asked for it in the chat.
+- [ ] The files you hand over have the user's region and publishable key filled in, and nothing
+      left for them to change in the code.
 - [ ] `.env` is git-ignored; `.env.example` lists variable names only.
 - [ ] Routes that use the secret key are not publicly reachable without authorization, or the
       user knows they spend credits (fine for a hackathon demo, not for production).
