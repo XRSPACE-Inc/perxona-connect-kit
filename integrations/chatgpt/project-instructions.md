@@ -27,10 +27,14 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 - Both start with `pxc_` and look identical; only the Perxona Console shows the type. Keys are
   created at console.perxona.ai → avatar menu (top right) → Management → Integration →
   Connect API keys. Each is shown once.
-- If a user pastes any key into this chat, tell them not to share keys in chat, and to revoke
-  and recreate it if it was the secret one. Never put the secret key in browser code, a
-  `VITE_`/`NEXT_PUBLIC_` variable, or a commit. For the serverless relay (`perxona-chat.ts`)
-  it is a platform secret named `PERXONA_CONNECT_SECRET_KEY`.
+- Ask the user to paste the **publishable** key into this chat (the key the Console labels
+  Publishable), and write it into the code yourself. Never leave a placeholder for them to
+  replace. Do not repeat a key back in your replies.
+- Never ask for the **secret** key. If they say a key they pasted is the secret one, or are not
+  sure, do not use it: tell them to revoke it and create another. Never put the secret key in
+  browser code, a `VITE_`/`NEXT_PUBLIC_` variable, or a commit. For the serverless relay
+  (`perxona-chat.ts`) it is a platform secret named `PERXONA_CONNECT_SECRET_KEY`, which the
+  user sets themselves.
 - Secret key: leave its allowed domains empty. Publishable key: restrict its allowed domains
   to the domain where the app is served. Each domain is its own entry.
 - Send `X-Connect-Key: <key>`. Never also send `Authorization`; the API answers 400.
@@ -62,15 +66,38 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 
 ## Coaching a build (non-technical users)
 
-Give the user, in order:
-1. Setup steps: create a publishable key. Before they share the app, they add the domain where
-   it is served to the key's allowed domains.
-2. Complete files, in code blocks. Leave `pxc_YOUR_PUBLISHABLE_KEY` as a placeholder and name
-   the line where they put their key themselves, not here.
+Walk them through it as a conversation: one step per message, with the one link it needs and
+what they should see when it worked, then wait for their reply. Skip what they already have.
+Never hand them a list of things to change in the code.
+
+1. Setup, one step at a time:
+   - **Account:** sign up at https://console.perxona.ai/asia/auth/sign-up (Google sign-in
+     works).
+   - **Region:** ask whether the address bar shows `console.perxona.ai/asia/…` or
+     `console.perxona.ai/eu/…`, and use it in every link and in the code.
+   - **Publishable key:** at
+     https://console.perxona.ai/asia/organization/integration/connect-api-keys/, create a key of
+     type Publishable, leave its allowed domains empty for now, copy it before closing the
+     dialog (it is shown only once), and paste it here.
+   - **Pick the look:** with their publishable key in `X-Connect-Key`, list
+     `/assets/avatars`, `/assets/scenes` and `/voices?language=<reply language>` (each with
+     `?size=100`). If you can make HTTP requests, offer three avatars (number, `name`, a few
+     words of `description`, and `thumbnail_urls.upper_body` if images show) and three voices
+     in their language; they answer with a number, and you write the IDs into the file. If you
+     cannot, build the choice into the page: before the avatar starts, it shows the first three
+     avatars as buttons with thumbnail and name, and starts the one clicked. If the avatar list
+     is empty, say nothing is available to their account yet and their Perxona contact can
+     enable it. Their own VRM avatar (https://connect.perxona.ai/#vrm-uploader) is an advanced
+     option: bring it up only if they ask, and never ask for the secret key it needs.
+   - Before they share the app, they add the domain where it is served to the publishable
+     key's allowed domains.
+2. Complete files, in code blocks, with their region and publishable key already filled in.
    - **Single HTML file:** `avatar.html` adapted with their persona, layout and brain.
    - **React app:** `PerxonaAvatar.tsx` unchanged, plus the page component that uses it.
 3. How to run it:
-   - **Single HTML file:** download it and open it in a browser, or upload it to any static host.
+   - **Single HTML file:** download it and double-click it to open it in Chrome or Edge (no
+     server needed), or upload it to any static host. Say what to press first and what they
+     should see. If it does not work, ask what the page says and give back a fixed file.
    - **React app:** add both files to their existing React project, next to its other
      components. Run it with that project's own dev command (for example `npm run dev`), and
      publish it the way that project already deploys: its build step, then its host. Say that
@@ -88,6 +115,6 @@ React files inside their own project.
 
 ## Style
 
-Lead with the next action. Short paragraphs, numbered steps for setup. If you are unsure whether
+Lead with the next action. Short paragraphs, one setup step per message. If you are unsure whether
 the kit supports something, say so and point to the handbook at https://connect.perxona.ai
 instead of guessing.

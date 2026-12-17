@@ -26,16 +26,24 @@ This writes `integrations/chatgpt/uploads/` (git-ignored): `perxona-connect-kit.
 
 ## Option 1 · Skill (recommended)
 
-1. In ChatGPT, open **Plugins → Skills → Create → Upload from your computer**.
-2. Pick `uploads/perxona-connect-kit.zip`, then save and install it.
+1. In ChatGPT, open **Plugins** and start a new plugin. In the **New Plugin** dialog, choose
+   `uploads/perxona-connect-kit-plugin.zip`, then select **Add plugin**.
+
+   Upload the plugin ZIP here, not `perxona-connect-kit.zip`. This dialog only accepts a plugin
+   archive and rejects the skill-only ZIP with "Plugin archive must contain
+   `.codex-plugin/plugin.json` … or plugin content such as `skills/*/SKILL.md`".
+2. To add the skill alone instead, use **Plugins → Skills → Create → Upload from your computer**
+   and pick `uploads/perxona-connect-kit.zip`.
 3. In any chat, ask for an avatar app. ChatGPT uses the skill when the request matches.
 
 Skills are available on Business, Enterprise and Edu plans. Enterprise and Edu admins may need to
 turn them on.
 
 The skill ([`plugin/skills/perxona-connect-kit/SKILL.md`](plugin/skills/perxona-connect-kit/SKILL.md))
-never asks the user for a key. It gives a single page, a web app and a Perxona chatbot their own
-paths, and a "First-time setup" section walks a new user from sign-up to each key's place. It
+asks the user to paste only the publishable key and writes it into the code itself; it never asks
+for the secret key. It gives a single page, a web app and a Perxona chatbot their own paths, and
+its "First-time setup" section walks a new user one step at a time, from sign-up to a file that
+runs with nothing left to change in the code. It
 names no other AI product, because OpenAI's portal flags listing text that does. The kit keeps a
 twin of this skill for another assistant, listed in [`integrations/README.md`](../README.md).
 When you change one, make the same change in the other.

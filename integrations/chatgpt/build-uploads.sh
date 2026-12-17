@@ -24,7 +24,7 @@ cp "$root/integrations/starter/avatar.html" "$out/project/avatar.html"
 cp "$root/integrations/react/PerxonaAvatar.tsx" "$out/project/PerxonaAvatar.tsx"
 cp "$root/integrations/supabase/functions/perxona-chat/index.ts" "$out/project/perxona-chat.ts"
 
-echo "Plugin (OpenAI plugin portal → Upload plugin): $out/perxona-connect-kit-plugin.zip"
+echo "Plugin (ChatGPT → Plugins → New Plugin, or OpenAI plugin portal → Upload plugin): $out/perxona-connect-kit-plugin.zip"
 echo "Skill (ChatGPT → Plugins → Skills → Create → Upload): $out/perxona-connect-kit.zip"
 echo "Project files (ChatGPT → Projects → project files):"
 ls -1 "$out/project"
