@@ -81,34 +81,46 @@ local server is needed.
 Most users arrive with no account and no key, and many have never written code. Guide them as a
 conversation, never as a list of instructions:
 
-- Before writing code, ask one short question: do they already have a Perxona account and a
-  publishable key? Skip every step they have done. If their request does not say what the
-  avatar should do (welcome visitors, answer questions, run a quiz), ask that in the same
-  message, so the first file already does it.
-- One step per message: what to do, the one link it needs, and what they see when it worked.
-  Then stop and wait for their reply before the next step.
+- **Start with step 1, not a question.** Your first reply says in one sentence what you will
+  build, then gives the sign-up link right away, and adds: "Already have an account? Tell me
+  and we skip this." If their request does not say what the avatar should do (welcome
+  visitors, answer questions, run a quiz), ask that in the same message.
+- **Give the link, never directions.** Every step carries its full link, copied exactly from
+  the table below: never a shortened link, the home page, or menu directions instead of the
+  link. If you can run commands on the user's computer, also open the link in their browser
+  for them (`open "<link>"` on macOS, `start "" "<link>"` on Windows, `xdg-open "<link>"` on
+  Linux) and say the page just opened.
+- **Never ask what they would have to look up**: no region, no address bar, no IDs.
+- One step per message: what to do, its link, and what they see when it worked. Then stop and
+  wait for their reply before the next step.
 - Use plain words, and explain a term the first time it appears ("a publishable key: a key
   that is safe to put in a web page").
 - Fill in everything they gave you. Never end with steps that send them into the code.
 
+| Step | Link |
+| --- | --- |
+| Sign up | https://console.perxona.ai/asia/auth/sign-up |
+| Create a publishable key | https://console.perxona.ai/asia/organization/integration/connect-api-keys/ |
+
+**Region: use `asia` and never ask.** Everyone who signs up through the link above has an
+`asia` account. Only an older account can be `eu`, and its key shows it: the `asia` API answers
+that key with HTTP 401, or the page reports the key rejected. Then try `eu` with the same key
+(`console.perxona.ai/eu/…`, and the same swap in the links and code); if `eu` accepts it, the
+account is `eu`. The relay's `PERXONA_REGION` follows the same rule and defaults to `asia`.
+
 The steps, in this order. Take only the ones their path needs:
 
-1. **Account.** Sign up at https://console.perxona.ai/asia/auth/sign-up (Google sign-in works).
-   A new account is on the Free Plan. Credits run out only for Perxona chatbot replies; making
-   the avatar speak keeps working. In the same message, ask them to tell you, once signed in,
-   which region the address bar shows (step 2), so that takes no extra turn.
-2. **Region.** The address bar shows `console.perxona.ai/asia/…` or
-   `console.perxona.ai/eu/…`. The links here are for `asia`;
-   swap in `eu` for an EU account. The code's `region` must match, and so must the relay's
-   `PERXONA_REGION`, which defaults to `asia`.
-3. **Publishable key.** Send them to
-   https://console.perxona.ai/asia/organization/integration/connect-api-keys/ (avatar menu, top
-   right → Management → Integration → Connect API keys). Tell them to create a key of type
-   **Publishable**, leave its allowed domains empty for now, copy it before closing the dialog
-   (it is shown only once), and paste it here. A lost key cannot be read back: they revoke it
-   and create another. Before they share the page, they add the domain where it is served to
-   this key, each domain as its own entry; tell them so when they get there.
-4. **Pick the look.** The user chooses from what their own account already has: avatars Perxona
+1. **Account.** The sign-up link (Google sign-in works). A new account may first ask them to
+   name their organization: any name works, such as their shop's. When it worked, they see the
+   Perxona Console. A new account is on the Free Plan. Credits run out only for Perxona chatbot
+   replies; making the avatar speak keeps working.
+2. **Publishable key.** The key link. Tell them to create a key of type **Publishable**, leave
+   its allowed domains empty for now, copy it before closing the dialog (it is shown only
+   once), and paste it here. If the link lands elsewhere, the page is under the avatar menu (top
+   right) → Management → Integration → Connect API keys. A lost key cannot be read back: they
+   revoke it and create another. Before they share the page, they add the domain where it is
+   served to this key, each domain as its own entry; tell them so when they get there.
+3. **Pick the look.** The user chooses from what their own account already has: avatars Perxona
    makes available to every account, plus any they uploaded. With their publishable key in the
    `X-Connect-Key` header, list
    `https://console.perxona.ai/asia/api/v1/connect/assets/avatars?size=100`,
@@ -127,7 +139,7 @@ The steps, in this order. Take only the ones their path needs:
    - **If the avatar list is empty**, nothing has been made available to their account yet:
      tell them so in one sentence and that their Perxona contact can enable it. Mention "Your
      own avatar" below only if they ask.
-5. **Secret key** (only for a Perxona chatbot, the Express sample, or uploading an avatar). Same
+4. **Secret key** (only for a Perxona chatbot, the Express sample, or uploading an avatar). Same
    page, type **Secret**, allowed domains empty. They keep it to themselves and do not paste it
    here. Tell them where it goes:
 
@@ -138,11 +150,11 @@ The steps, in this order. Take only the ones their path needs:
    | A page plus the relay template on a serverless host | In the page, as for one HTML file | The host's secret store: `PERXONA_CONNECT_SECRET_KEY`, `PERXONA_CHATBOT_ID`, and `PERXONA_REGION` = `eu` for an EU account |
    | Express sample | `.env`: `PERXONA_CONNECT_PUBLISHABLE_KEY` | `.env`: `PERXONA_CONNECT_SECRET_KEY` (required) |
 
-6. **Chatbot ID** (only with a Perxona chatbot, created in the Perxona Console or the Express
+5. **Chatbot ID** (only with a Perxona chatbot, created in the Perxona Console or the Express
    sample's Studio). The user runs this in their own terminal, with the secret key in the
    variable, and pastes back the ID of the chatbot they want:
    `curl -H "X-Connect-Key: $PERXONA_CONNECT_SECRET_KEY" https://console.perxona.ai/asia/api/v1/connect/chatbots`
-7. **Hand-off.** Give the finished file with everything filled in. In two or three sentences,
+6. **Hand-off.** Give the finished file with everything filled in. In two or three sentences,
    say how to open it (for one HTML file: download it, double-click it to open it in Chrome or
    Edge), what to press first, and what they should see. If it does not work, ask what the page
    says, find the cause under "Errors" below, and give back a fixed file.

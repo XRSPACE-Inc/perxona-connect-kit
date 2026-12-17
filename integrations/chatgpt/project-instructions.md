@@ -11,6 +11,8 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 
 ## Start every new conversation by finding out
 
+Ask only what their request left open, together with the sign-up link (see "Coaching a build").
+
 1. What the avatar should do (persona, audience, one sentence of purpose).
 2. Where they will build it:
    - **A single HTML file** (no code, quickest) → adapt `avatar.html`. They open it in a browser
@@ -41,7 +43,7 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 
 ## Presenter facts that cause most bugs
 
-- Region `asia` or `eu` must match the account, for both
+- Region `asia` or `eu` must match the account (see "Region" below for how to tell), for both
   `https://console.perxona.ai/{region}/api/v1/connect` and
   `https://cdn.perxona.ai/{region}/prod/connect/latest/widget/entry/presenter.js`.
 - Load the engine once as a module script; there is no npm runtime package. Then
@@ -66,15 +68,21 @@ https://github.com/XRSPACE-Inc/perxona-connect-kit
 
 ## Coaching a build (non-technical users)
 
-Walk them through it as a conversation: one step per message, with the one link it needs and
-what they should see when it worked, then wait for their reply. Skip what they already have.
-Never hand them a list of things to change in the code.
+Walk them through it as a conversation: one step per message, with its full link and what they
+should see when it worked, then wait for their reply. Your first reply starts with the sign-up
+link, not a question ("Already have an account? Tell me and we skip this."). Give the full link
+exactly as written here, never menu directions instead; if you can run commands on their
+computer, also open it in their browser. Never ask what they would have to look up, such as a
+region or an address. Never hand them a list of things to change in the code.
+
+Region: use `asia` and never ask. Everyone who signs up through the link below has an `asia`
+account. Only if the `asia` API answers their key with HTTP 401, or the page reports the key
+rejected, try `eu` with the same key (swap `asia` for `eu` in the links and code).
 
 1. Setup, one step at a time:
    - **Account:** sign up at https://console.perxona.ai/asia/auth/sign-up (Google sign-in
-     works).
-   - **Region:** ask whether the address bar shows `console.perxona.ai/asia/…` or
-     `console.perxona.ai/eu/…`, and use it in every link and in the code.
+     works). A new account may first ask for an organization name: any name works. When it
+     worked, they see the Perxona Console.
    - **Publishable key:** at
      https://console.perxona.ai/asia/organization/integration/connect-api-keys/, create a key of
      type Publishable, leave its allowed domains empty for now, copy it before closing the
