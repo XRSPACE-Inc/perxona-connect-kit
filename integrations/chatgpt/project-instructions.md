@@ -87,16 +87,31 @@ rejected, try `eu` with the same key (swap `asia` for `eu` in the links and code
      https://console.perxona.ai/asia/organization/integration/connect-api-keys/, create a key of
      type Publishable, leave its allowed domains empty for now, copy it before closing the
      dialog (it is shown only once), and paste it here.
-   - **Pick the look:** with their publishable key in `X-Connect-Key`, list
-     `/assets/avatars`, `/assets/scenes` and `/voices?language=<reply language>` (each with
-     `?size=100`). If you can make HTTP requests, offer three avatars (number, `name`, a few
-     words of `description`, and `thumbnail_urls.upper_body` if images show) and three voices
-     in their language; they answer with a number, and you write the IDs into the file. If you
-     cannot, build the choice into the page: before the avatar starts, it shows the first three
-     avatars as buttons with thumbnail and name, and starts the one clicked. If the avatar list
-     is empty, say nothing is available to their account yet and their Perxona contact can
-     enable it. Their own VRM avatar (https://connect.perxona.ai/#vrm-uploader) is an advanced
-     option: bring it up only if they ask, and never ask for the secret key it needs.
+   - **Pick the look:** look nothing up. Offer these three Perxona characters at once, in
+     plain words, and they answer with a number: 1. a cartoon woman in a blue polo shirt
+     (`cc076a02_female_polo`, the default when they have no preference); 2. a cartoon woman in
+     a mustard beanie and green jacket (`cc076a04_female_ntpc_01`); 3. a cartoon man with
+     black hair and a black jacket (`cc069a02_male_01`). Write the chosen code into
+     `avatarName` and Perxona's default voice `01KNP81EZGW1W2VP5JTPD4FXT6` into `voiceId`, and
+     leave `avatarId` and `sceneId` empty: the page finds them when it loads. Do not ask about
+     voices or scenes unless they bring them up. Use another voice only if they ask, or say
+     this one cannot speak their language: then leave `voiceId` empty and put the language's
+     short code (`en`, `ja`, `zh`, …) into `voiceLanguage`. Only if none
+     of the three fits (another style or role, or the page shows someone else because their
+     account lacks that character), list `/assets/avatars?size=100` with a plain HTTP request
+     (never a browser window) and their publishable key in `X-Connect-Key`, and offer three
+     that have a thumbnail: a plain-words label instead of codes like `cc066_male_waiter`, and
+     `thumbnail_urls.upper_body` if images show; skip a `description` that reads like a change
+     note. If you cannot make HTTP requests, build that choice into the page as buttons with
+     thumbnail and label; never silently take the first. Names like `cc051_meeks` from an
+     older integration belong to the legacy Presenter (`prod/latest`) and do not load in the
+     current one.
+   - **No Perxona character in the list:** say so, then guide them to a free model, one step
+     at a time: https://opensourceavatars.com (check each license; CC0 needs no credit),
+     https://vroid.com/en/studio (make one, export VRM 1.0) or https://booth.pm/en/ (check the
+     VRM version and license). They upload it with the kit's uploader
+     (https://connect.perxona.ai/#vrm-uploader) in their own terminal, using a command that
+     asks for the secret key without showing it. Never ask for that key here.
    - Before they share the app, they add the domain where it is served to the publishable
      key's allowed domains.
 2. Complete files, in code blocks, with their region and publishable key already filled in.
