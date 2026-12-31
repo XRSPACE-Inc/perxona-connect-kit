@@ -1,8 +1,8 @@
 {
   "name": "perxona-connect",
   "displayName": "Perxona Connect Kit",
-  "version": "1.0.1",
-  "description": "Give your AI agent a face: write the code that adds a Perxona 3D avatar to your app with Perxona Connect Kit (sv-presenter and the Connect API).",
+  "version": "1.1.0",
+  "description": "Give your AI agent a face: a Perxona 3D avatar on your web page.\n\nTry it now. Open a new chat and type:\n\n\"Use Perxona Connect Kit to create an avatar that answers my customers' questions.\"\n\nClaude writes the code and guides you in 3 steps: sign up, paste your publishable key, see your avatar. Then add a chat window, so visitors can type and your avatar answers.",
   "author": {
     "name": "XRSPACE",
     "url": "https://perxona.ai"

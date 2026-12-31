@@ -11,8 +11,8 @@
     {
       "name": "perxona-connect",
       "source": "./integrations/claude/plugin",
-      "description": "Give AI agents a face: write the code that adds a Perxona 3D avatar to your app with Perxona Connect Kit.",
-      "version": "1.0.1",
+      "description": "Give your AI agent a face: Claude writes the code that puts a Perxona 3D avatar on your web page. To start, open a new chat and type: \"Use Perxona Connect Kit to create an avatar that answers my customers' questions.\"",
+      "version": "1.1.0",
       "category": "development"
     }
   ]
