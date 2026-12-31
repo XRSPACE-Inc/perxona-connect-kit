@@ -121,7 +121,7 @@ Presenter's assets yet: they ask their Perxona contact.
 | A server on their computer | The project's `.env` file, git-ignored |
 | Their own web app | A server-only environment variable, never a `VITE_` or `NEXT_PUBLIC_` one |
 | A serverless function | The host's secret settings |
-| The Express sample | `.env`: `PERXONA_CONNECT_SECRET_KEY` (and `PERXONA_CONNECT_PUBLISHABLE_KEY`) |
+| The Express sample | Its `.env` file, as its README says |
 
 ## Integration facts
 

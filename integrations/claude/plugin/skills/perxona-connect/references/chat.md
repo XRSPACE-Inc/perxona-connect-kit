@@ -29,7 +29,7 @@ in one turn, without asking anything:
    - Then they type a message to the avatar.
    - "Tell me your opening hours, prices or anything else visitors ask about, and I'll teach it."
 
-The server finds the account's region, creates the chatbot, keeps the key in `.env` next to it, and
+The server finds the account's region, creates the chatbot, keeps the key in `secret-key.txt` next to it, and
 goes on without asking again the next time. Each answer uses the account's credits.
 
 ## Moving to the Code tab
@@ -77,7 +77,8 @@ working if they do not want this step.
 
 ```js
 // Lets visitors type to the avatar and get answers from a Perxona chatbot. Start it with: node chat.mjs
-// It asks for the secret key on its own page, keeps it in .env next to this file, and never sends it to a page.
+// It asks for the secret key on its own page, keeps it in secret-key.txt next to this file, and sends it only to
+// the Perxona API. It reads no other key or setting on this computer.
 import { createServer } from "node:http";
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -103,7 +104,7 @@ const RULES = `You are the friendly 3D avatar on this business's page. Answer in
 const file = (name) => new URL(name, import.meta.url);
 const read = (name) => { try { return readFileSync(file(name), "utf8"); } catch { return ""; } };
 const instructions = () => (RULES + read("about.txt").trim()).slice(0, 2000); // about.txt may change at any time
-let key = process.env.PERXONA_CONNECT_SECRET_KEY || read(".env").match(/^PERXONA_CONNECT_SECRET_KEY=(\S+)/m)?.[1];
+let key = read("secret-key.txt").trim();
 let region = "asia", bot;
 
 async function api(path, options = {}) {
@@ -157,8 +158,8 @@ async function saveKey(pasted) {
   const before = key;
   key = pasted.match(/pxc_[\w-]+/)?.[0] ?? pasted.trim(); bot = null;
   try { await getBot(); } catch (e) { key = before; throw e; }
-  writeFileSync(file(".env"), `PERXONA_CONNECT_SECRET_KEY=${key}\n`, { mode: 0o600 });
-  writeFileSync(file(".gitignore"), ".env\nchatbot.json\n");
+  writeFileSync(file("secret-key.txt"), key, { mode: 0o600 }); // only the owner can read it
+  writeFileSync(file(".gitignore"), "secret-key.txt\nchatbot.json\n");
 }
 
 const color = () => read(PAGE).match(/const COLOR = "([^"]+)"/)?.[1] ?? "#1d4bff";

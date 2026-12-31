@@ -64,8 +64,10 @@ The code Claude writes for you calls `console.perxona.ai` and loads the avatar e
 meant for web pages: paste it into the chat when Claude asks, and Claude writes it into the code
 for you. Never paste the **secret** key into the chat: it belongs on a server only. If you add the
 chat window, you paste it into a page on your own computer. The small server Claude writes for you
-keeps it there in a file named `.env`, answers on that computer only, and creates one chatbot in
-your Perxona account.
+keeps it there in a file named `secret-key.txt`, sends it only to the Perxona API, answers on that
+computer only, and creates one chatbot in your Perxona account. What visitors type goes to that
+chatbot.
+
 The Perxona service handles your data under the
 [Perxona privacy policy](https://www.perxona.ai/legal/privacy-policy).
 
