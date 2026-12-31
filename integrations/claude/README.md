@@ -1,8 +1,9 @@
 # Build with Perxona in Claude
 
 One skill, [`perxona-connect`](plugin/skills/perxona-connect/SKILL.md), teaches Claude the kit:
-the two-key rule, the presenter's start-up order, and which starter to use. It works in
-Claude Code and on claude.ai.
+the two-key rule and the presenter's start-up order. It also walks first-time users through
+sign-up, the key and picking an avatar, one step at a time. It works in Claude Code and on
+claude.ai.
 
 ## Claude Code (developers)
 
@@ -45,12 +46,12 @@ the `---` header) into the Project instructions. Share the Project with your tea
 ### What to expect on claude.ai
 
 An artifact preview usually cannot load the avatar engine from `cdn.perxona.ai`, so Claude
-writes a complete `.html` file instead. Download it, put your **publishable** key in its config
-block, and open it in a browser or host it anywhere static. For the hackathon, create a
-dedicated publishable key and revoke it afterwards: a file opened from disk only works with a
-key that has no domain restriction.
+writes a complete `.html` file instead. Paste your **publishable** key into the chat when Claude
+asks (never the secret key), and Claude fills it in. Download the file and open it in a browser,
+or host it anywhere static. For the hackathon, create a dedicated publishable key and revoke it
+afterwards: a file opened from disk only works with a key that has no domain restriction.
 
 Prompt to start with:
 
 > Using the perxona-connect skill, build me a single HTML file: a talking avatar named Leo who
-> quizzes me on Japanese vocabulary. Start from the kit's `integrations/starter/avatar.html`.
+> quizzes me on Japanese vocabulary.
