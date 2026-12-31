@@ -82,13 +82,9 @@ thousand lines, not a template.
 
 ## Their own character
 
-1. **Get a model**, a `.vrm` file, VRM 1.0 when there is a choice:
-   - https://opensourceavatars.com: free VRM avatars. Licenses differ by collection: CC0 needs no
-     credit, CC-BY needs the author's name on the page.
-   - https://vroid.com/en/studio: make one in the free VRoid Studio app and export it as VRM 1.0.
-   - https://booth.pm/en/: many free models, but many are VRM 0.x; check the license terms.
-
-   Ask where the file was saved, and whether the character is male or female.
+1. **Their model**, a `.vrm` file they already have, VRM 1.0 when there is a choice. Its license
+   must allow this use, and some licenses ask for the author's name on the page. Ask where the file
+   is saved, and whether the character is male or female.
 2. **Secret key**, created as in "Answering questions freely" above. They keep it to themselves.
 3. **Upload.** Give them the uploader guide, https://connect.perxona.ai/#vrm-uploader. They run its
    commands in their own terminal (on a Mac: press Cmd+Space, type Terminal, press Enter; on
