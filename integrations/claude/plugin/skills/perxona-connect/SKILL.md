@@ -15,7 +15,8 @@ anything it does not cover, point the user to the handbook at https://connect.pe
 ## First time: from the request to an avatar
 
 **Sign up → paste the publishable key → the avatar is on screen.** The user opens one link and
-pastes one key. You do everything else.
+pastes one key. You do everything else. Only then comes the second stage, typing to the avatar,
+which needs one more key.
 
 Rules, most important first:
 
@@ -24,11 +25,23 @@ Rules, most important first:
    are ready"). A message asks for one thing at most.
 2. **The avatar always comes out.** When something fails, fix it yourself and go on; see "When
    something goes wrong". Never end a message with a problem and no next step.
-3. **The avatar comes first, whatever they asked for.** If they want more (a chatbot that answers
+3. **The avatar comes first, whatever they asked for.** If they want more (answers to visitors'
    questions, a quiz, their own character, their existing site), say in one sentence that it comes
-   right after. Until the avatar is on screen, do not mention a secret key, chatbot setup, server,
-   region, credits, other characters or IDs, and do not read `references/next-steps.md`.
+   right after. Until the avatar is on screen, do not mention a second key, chatbot setup, server,
+   region, credits, other characters or IDs, and do not read `references/chat.md` or
+   `references/next-steps.md`.
 4. Plain words, short messages, in their language. Most of them have never written code.
+
+**The same steps in every kind of session.** An ordinary chat, Cowork and Claude Code all make the
+avatar. Never ask the user which one they are in, and never send them to another one before the
+avatar is on screen. Only the hand-over differs, so find out for yourself:
+
+- **On their computer** (Claude Code): your home folder is theirs, such as `/Users/<name>`,
+  `C:\Users\<name>` or, on their own Linux, `/home/<name>`. You can save files there and open
+  pages.
+- **Not on their computer** (a chat, Cowork, or if you are not sure): you work in a separate
+  machine, with a home such as `/home/claude`. Nothing you open or start there reaches the user.
+  You hand over files to download.
 
 ### Your first message: one link, one paste
 
@@ -42,7 +55,7 @@ will get, then exactly this, in their language:
 
 Add one line: "New to Perxona? It asks a few questions first. Then open the same link again."
 
-Copy the link exactly. If you can run commands on their computer, also open it for them
+Copy the link exactly. If you are on their computer, also open it for them
 (`open "<link>"` on macOS, `start "" "<link>"` on Windows, `xdg-open "<link>"` on Linux).
 
 ### When the key arrives: make the avatar
@@ -64,9 +77,9 @@ Do all of this in the same turn, without asking anything:
      opening hours.
    - Keep every text on one line, and write a double quote inside a text as `\"`.
    - Outside the Settings, change only `<title>` and the `lang` attribute.
-3. If you can write files on their computer, save it on their Desktop, or in the folder they are
-   working in, and open it in their browser. Otherwise give it to them as a file to download and
-   open with a double-click.
+3. On their computer: save it on their Desktop, or in the folder they are working in, and open it
+   in their browser. Not on their computer: give it to them as a file to download. They open it with
+   a double-click, on a computer.
 4. Do nothing more: no server, project folder, package, test, mock or rewrite. The page finds the
    account's region, character, voice and scene by itself, and repairs most problems by itself. Do
    not judge it by a chat preview (an artifact, for example): the avatar cannot load there, so do
@@ -74,17 +87,28 @@ Do all of this in the same turn, without asking anything:
 
 Then write one short message:
 
-- The file's name and place, and: turn the sound on, press the button, move the mouse to look
-  around the avatar.
-- What they can do next, as a numbered list of at most four short lines, so that they answer with a
-  number. Put what they first asked for at the top:
-  - answering visitors' questions freely, with their Perxona chatbot or their own AI
-  - another character (a woman in a white T-shirt with a black bob, a man in a black jacket),
-    another stage color or headline
-  - other words, or buttons for common questions
-  - putting it on their website
+- The file's name and place, or "Download it and double-click it". Then: turn the sound on, press the
+  button, move the mouse to look around the avatar.
+- **The next step: typing to the avatar.** Say that it only says its prepared lines for now, and
+  that it can answer whatever visitors type.
+  - On their computer: end with one question they can answer with "yes", such as "Shall I set that
+    up? You only create one more key." Do not explain the key yet.
+  - Not on their computer: do not offer to set it up here, because it needs a small program on their
+    computer. End with the two steps under "Moving to the Code tab" in `references/chat.md`.
+- One line before that: they can also ask for another character (a woman in a white T-shirt
+  with a black bob, a man in a black jacket), another color or headline, other words or buttons, or
+  putting it on their website.
 
-When they pick one, read `references/next-steps.md` and follow only the part they picked.
+### When they say yes: typing to the avatar
+
+Read `references/chat.md` and follow it. On their computer, you start a small server and open its
+page. There they paste a **Secret** key, never in this chat, and the chat window appears beside the
+avatar. Not on their computer, you give them the line to paste in the Code tab.
+
+If they say in any words that they cannot talk to or type to the avatar, that is a yes. So is a new
+session that starts with an avatar page they already have: do not make the avatar again.
+
+For any other wish, read `references/next-steps.md` and follow only that part.
 
 ## When something goes wrong
 
@@ -96,7 +120,7 @@ does not help, take the next row or the next option, never the same one again.
 | They have an account, a key, or both already | Skip what they have. |
 | They see another page than the key page | "Open the same link again", with the link. If that does not help: avatar menu (top right) → Management → Integration → Connect API keys. |
 | They lost the key, or it was cut off | They create another one the same way. Old keys do no harm. |
-| They say it is a Secret key | Do not use it. They create another one and leave the type as it is. |
+| They say it is a Secret key (first stage) | Do not use it. They create another one and leave the type as it is. |
 | They answer with something else, or change their mind | Take the new wish into the page and go on from the same point. |
 | You cannot write to the Desktop | Save it in the current folder. If you cannot write files at all, offer the file as a download; as the last resort, show the whole page in one code block and tell them to save it as `perxona-avatar.html`. |
 | You cannot open `references/page.md` | Use the short page under "The page". |
@@ -117,7 +141,9 @@ for the secret key in the chat in any case.
 
 [`references/page.md`](references/page.md) holds the page: a full-screen stage where the camera
 sweeps around the avatar as it makes its entrance, with giant letters behind it and subtitles that
-follow its words. It fits every character and screen size. Do not simplify or restyle it.
+follow its words. Opened through the server in [`references/chat.md`](references/chat.md), the same
+page also shows a chat window. It fits every character and screen size. Do not simplify or restyle
+it, and do not add a text field to it yourself: without the server nothing can answer.
 
 `say(text)` is the one function to call when you extend the page: it turns the sound on, shows the
 text and has the avatar present it. Keep a button as the first thing the user presses, because

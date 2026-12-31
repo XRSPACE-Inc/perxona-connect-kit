@@ -2,8 +2,9 @@
 
 One skill, [`perxona-connect`](plugin/skills/perxona-connect/SKILL.md), teaches Claude the kit:
 the two-key rule and the presenter's start-up order. First-time users take three steps: sign up,
-paste the publishable key, see the avatar. Everything else (a chatbot, another character, their own
-site) comes after that. It works in Claude Code and on claude.ai.
+paste the publishable key, see the avatar. Then Claude offers the chat window, which needs a secret
+key that they paste on their own computer. Everything else (another character, their own site) comes
+after that. It works in Claude Code and on claude.ai.
 
 ## Claude Code (developers)
 
@@ -41,7 +42,8 @@ Code execution must be on. In any chat, ask for an avatar app and Claude uses th
 
 **Option 2: a Project.** Create a Project, add [`llms-full.txt`](../../llms-full.txt) to its
 knowledge together with
-[`page.md`](plugin/skills/perxona-connect/references/page.md) and
+[`page.md`](plugin/skills/perxona-connect/references/page.md),
+[`chat.md`](plugin/skills/perxona-connect/references/chat.md) and
 [`next-steps.md`](plugin/skills/perxona-connect/references/next-steps.md), and paste the body of
 [`SKILL.md`](plugin/skills/perxona-connect/SKILL.md) (below the `---` header) into the Project
 instructions. Share the Project with your team.
@@ -49,7 +51,8 @@ instructions. Share the Project with your team.
 ### What to expect on claude.ai
 
 An artifact preview usually cannot load the avatar engine from `cdn.perxona.ai`, so Claude
-hands you a complete `.html` file instead, made from the ready-made page in the skill. Paste your **publishable** key into the chat when Claude
+hands you a complete `.html` file instead, made from the ready-made page in the skill. The chat window
+needs a small server on your computer, so use Claude Code for that part. Paste your **publishable** key into the chat when Claude
 asks (never the secret key), and Claude fills it in. Download the file and open it in a browser,
 or host it anywhere static. For the hackathon, create a dedicated publishable key and revoke it
 afterwards: a file opened from disk only works with a key that has no domain restriction.

@@ -9,15 +9,22 @@ After you install the plugin, open a new chat and type:
 
 > **Use Perxona Connect Kit to create an avatar that answers my customers' questions.**
 
-You can write it in any language. Claude gives you one link, and you paste back one key:
+You can write it in any language, and in any kind of session: a chat, Cowork or Claude Code. Claude
+gives you one link, and you paste back one key:
 
 1. **Sign up or sign in** at that link, and create a key there.
 2. **Paste the key** into the chat.
-3. **Open the page** Claude hands you. The avatar makes its entrance on a full-screen stage and
-   greets your visitors.
+3. **Open the page** Claude hands you. In a chat, download the file and double-click it. The avatar
+   makes its entrance on a full-screen stage and greets your visitors.
 
-Once the avatar is on screen, Claude helps you add the rest: answering questions with your chatbot
-or your own AI, another character, your own 3D character, or putting it on your website.
+Then let visitors type to it. This part runs a small program on your computer, so it needs the
+**Code** tab of the Claude desktop app. If you started in a chat, Claude gives you a line to paste
+there. You create one more key, of the type **Secret**, and paste it into a page that Claude opens on
+your own computer, never into the chat. A chat window appears beside the avatar, and a Perxona
+chatbot answers whatever they type. Tell Claude about your business, and it teaches the chatbot.
+
+Claude can also add another character, your own 3D character, your own AI, or put the page on your
+website.
 
 ## More things to ask for
 
@@ -38,7 +45,8 @@ up in, starting playback from a click, and the errors to handle.
 
 One skill, `perxona-connect` ([`skills/perxona-connect/SKILL.md`](skills/perxona-connect/SKILL.md)).
 It is instructions only, written in Markdown: the three steps, one
-[ready-made web page](skills/perxona-connect/references/page.md), and
+[ready-made web page](skills/perxona-connect/references/page.md), the
+[chat server](skills/perxona-connect/references/chat.md) for the second stage, and
 [`next-steps.md`](skills/perxona-connect/references/next-steps.md) for what comes after. The plugin
 has no MCP server, commands, agents, hooks, scripts or code files, and runs nothing by itself. It
 generates no audio, images or video. The avatar and its animation come from the Perxona service
@@ -54,14 +62,18 @@ instructions are in the skill's folder. If you want to use your own avatar, Clau
 The code Claude writes for you calls `console.perxona.ai` and loads the avatar engine from
 `cdn.perxona.ai`, using API keys you create in the Perxona Console. The **publishable** key is
 meant for web pages: paste it into the chat when Claude asks, and Claude writes it into the code
-for you. Never paste the **secret** key: it belongs on a server only, and Claude never asks for it.
+for you. Never paste the **secret** key into the chat: it belongs on a server only. If you add the
+chat window, you paste it into a page on your own computer. The small server Claude writes for you
+keeps it there in a file named `.env`, answers on that computer only, and creates one chatbot in
+your Perxona account.
 The Perxona service handles your data under the
 [Perxona privacy policy](https://www.perxona.ai/legal/privacy-policy).
 
 ## Requirements
 
 A free Perxona account at [console.perxona.ai](https://console.perxona.ai), and a Connect API key
-created there (avatar menu → Management → Integration → Connect API keys).
+created there (avatar menu → Management → Integration → Connect API keys). The chat window also needs
+[Node.js](https://nodejs.org) 18 or newer on your computer.
 
 ## Support
 

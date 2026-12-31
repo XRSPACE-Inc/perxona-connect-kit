@@ -41,37 +41,24 @@ one that does when it does not. Change `VOICE` only when they ask for a particul
 
 ## Answering questions freely
 
-The avatar only needs text, so the brain can be anything. Fixed answers need nothing new: use
-`BUTTONS`. Free questions need a small server part, because a key that must stay private is
-involved. Say so in one sentence before you start.
+Fixed answers need nothing new: use `BUTTONS`. For answers to whatever visitors type, follow
+[`chat.md`](chat.md): it has the server, the key page and the chat window ready.
 
-**Their own AI or backend:** the page sends the question to their server route, which returns the
-reply as text. Ask the model for one to three plain sentences.
+In an existing app, write the same thing as one server route:
 
-**A Perxona chatbot** (instructions plus a knowledge file, created in the Perxona Console or the
-Express sample's Studio):
-
-1. Write the server route: a small server on their computer to try it, or a serverless function on
-   their host. It accepts `{ messages: [{ role, text }] }`, calls
-   `POST {API}/chatbots/{id}/chat` with the **secret** key and the body
-   `{ messages: [{ role: "user" | "assistant", parts: [{ type: "text", text }] }] }`, and returns
-   `{ reply_text }`. Cap the request size.
-2. The route picks the chatbot, so never ask for its ID: `GET {API}/chatbots` with the same key →
-   `items[]`: `id`, `name`, `status`. Take the one with the name the user gave; otherwise the
-   first whose `status` is not `disabled` and whose name does not start with `[app] ` (an app's
-   own chatbot, whose replies are not meant to be presented). Look it up once and reuse the ID. If
-   there is none, the page says so and asks them to create one.
-3. Add a text field to the page. On submit, send the conversation to the route, call
-   `presenter.setThinking(true)` while waiting and `setThinking(false)` after, then
-   `say(reply_text)`. Keep the greeting and its button.
-4. Last, the **secret** key: they create it at
-   https://console.perxona.ai/asia/organization/integration/connect-api-keys/ with type
-   **Secret** and the allowed domains empty. They put it into the server's settings themselves
-   (see "The two keys"); it never goes into the chat.
+- It accepts the conversation, caps its size, calls the chatbot with the **secret** key, and returns
+  plain text. `POST {API}/chatbots/{id}/chat` takes
+  `{ messages: [{ role: "user" | "assistant", parts: [{ type: "text", text }] }] }`: roles
+  alternate and the last one is `user`. The answer is in `reply_text`.
+- The route picks the chatbot, so never ask for its ID: `GET {API}/chatbots` → `items[]` with `id`,
+  `name`, `status`. Take the one with the name the user gave, otherwise the first that is not
+  `disabled` and whose name does not start with `[app] ` (an app's own chatbot).
+- In the page, call `presenter.setThinking(true)` while waiting and `setThinking(false)` after, then
+  present the answer. Unlock the sound in the submit handler, before the request.
+- With their own AI, ask the model for one to three plain sentences.
 
 `{API}` is `https://console.perxona.ai/asia/api/v1/connect`, or `/eu/` for an older account that
-the page found in `eu`. Chatbot replies use the account's credits, so tell them the route needs a
-login or a limit before it is public.
+the page found in `eu`.
 
 ## Putting it on a website
 
