@@ -37,7 +37,7 @@ avatar 只負責「臉和聲音」，要說什麼由你決定：
 | --- | --- |
 | 出現「Connect key rejected」 | 用錯 key（用到 secret），或網域沒加進 allowed domains。重新整理也不會好，要去 Console 修改 |
 | avatar 會動但沒聲音 | 瀏覽器規定第一次發聲要由使用者點擊觸發。請 AI「在按鈕的 click handler 第一行呼叫 unlockAudio()」 |
-| avatar 有出現、聊天也正常，但 avatar 從不開口；console 顯示「could not fetch the presentation payload from the Connect API」 | 這個 avatar 沒有設定動作（motion），Connect API 回 HTTP 400。沒指定 `avatarId` 時，會用目錄裡的第一個 avatar。跟 AI 說「use avatar `<ID>`」換一個會說話的 avatar（ID 可以向主辦單位索取），或在 Perxona Console 的 Studio 幫這個 avatar 設定 motion suggestion source |
+| avatar 有出現、聊天也正常，但 avatar 從不開口；console 顯示「could not fetch the presentation payload from the Connect API」 | 這個 avatar 沒有設定動作（motion），Connect API 回 HTTP 400。沒指定 `avatarId` 或 `avatarName` 時，會用目錄裡第一個有縮圖的 avatar。跟 AI 說「use avatar `<ID>`」換一個會說話的 avatar（ID 可以向主辦單位索取），或在 Perxona Console 的 Studio 幫這個 avatar 設定 motion suggestion source |
 | 一片黑，什麼都沒載入 | 區域設錯。Console 網址有 `/eu` 的人，region 要設成 `"eu"` |
 | 出現「credits are used up」 | 組織的 credit 用完了，請聯絡主辦單位 |
 | 想換 avatar 或聲音 | 跟 AI 說「use avatar `<ID>`, scene `<ID>`, voice `<ID>`」，ID 可以向主辦單位索取 |

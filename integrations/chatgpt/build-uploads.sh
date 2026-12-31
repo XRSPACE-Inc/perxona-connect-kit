@@ -13,11 +13,22 @@ out="$here/uploads"
 rm -rf "$out"
 mkdir -p "$out/project"
 
+# Stage the plugin with the starter files in the skill's templates/ folder, so the skill never
+# has to fetch them: a sandbox without network access cannot.
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+cp -R "$here/plugin/." "$stage/"
+templates="$stage/skills/perxona-connect-kit/templates"
+mkdir -p "$templates"
+cp "$root/integrations/starter/avatar.html" "$templates/avatar.html"
+cp "$root/integrations/react/PerxonaAvatar.tsx" "$templates/PerxonaAvatar.tsx"
+cp "$root/integrations/supabase/functions/perxona-chat/index.ts" "$templates/perxona-chat.ts"
+
 # plugin.json sits at the root of the ZIP, next to skills/ and assets/.
-(cd "$here/plugin" && zip -qr "$out/perxona-connect-kit-plugin.zip" plugin.json skills assets -x '*.DS_Store')
+(cd "$stage" && zip -qr "$out/perxona-connect-kit-plugin.zip" plugin.json skills assets -x '*.DS_Store')
 
 # The skill alone, for ChatGPT's Skills page. See README.md.
-(cd "$here/plugin/skills" && zip -qr "$out/perxona-connect-kit.zip" perxona-connect-kit -x '*.DS_Store')
+(cd "$stage/skills" && zip -qr "$out/perxona-connect-kit.zip" perxona-connect-kit -x '*.DS_Store')
 
 cp "$root/llms-full.txt" "$out/project/llms-full.txt"
 cp "$root/integrations/starter/avatar.html" "$out/project/avatar.html"

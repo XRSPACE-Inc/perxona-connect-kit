@@ -58,6 +58,12 @@
         avatarId: "",
         sceneId: "",
         voiceId: "",
+        // Optional, used when avatarId is blank: the avatar's name in your catalog, such as
+        // "cc076a02_female_polo". If no avatar has that name, the first one with a picture is used.
+        avatarName: "",
+        // Optional, used when voiceId is blank: a short language code ("en", "ja", "zh") so the
+        // voice speaks the language of the replies.
+        voiceLanguage: "",
       };
 
       // ── 2. Give it a brain ─────────────────────────────────────────────────────
@@ -81,14 +87,23 @@
 
       // Catalog reads accept the publishable key. Never send it together with an
       // Authorization header: the API rejects both at once with 400.
-      async function firstId(path, idField) {
-        const res = await fetch(`${API}${path}?size=1`, {
-          headers: { "X-Connect-Key": PERXONA.publishableKey },
-        });
-        if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
-        const id = (await res.json()).items?.[0]?.[idField];
-        if (!id) throw new Error(`${path} returned no items`);
-        return id;
+      // The item named `name`, else the first with a thumbnail, else the first. `filter` narrows
+      // the list (voices: "language=ja"); if it leaves nothing, the whole list is used.
+      async function firstId(path, idField, { name = "", filter = "" } = {}) {
+        const list = async (query) => {
+          const res = await fetch(`${API}${path}?size=100${query ? `&${query}` : ""}`, {
+            headers: { "X-Connect-Key": PERXONA.publishableKey },
+          });
+          if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
+          return (await res.json()).items ?? [];
+        };
+        let items = await list(filter);
+        if (!items.length && filter) items = await list("");
+        const hasThumbnail = (i) => Object.values(i.thumbnail_urls ?? {}).some(Boolean);
+        const item =
+          (name && items.find((i) => i.name === name)) || items.find(hasThumbnail) || items[0];
+        if (!item?.[idField]) throw new Error(`${path} returned no items`);
+        return item[idField];
       }
 
       async function loadPresenterEngine() {
@@ -155,9 +170,12 @@
       try {
         // An avatar and a scene go together; present() needs a voice.
         const [avatarId, sceneId, voiceId] = await Promise.all([
-          PERXONA.avatarId || firstId("/assets/avatars", "avatar_id"),
+          PERXONA.avatarId || firstId("/assets/avatars", "avatar_id", { name: PERXONA.avatarName }),
           PERXONA.sceneId || firstId("/assets/scenes", "scene_id"),
-          PERXONA.voiceId || firstId("/voices", "id"),
+          PERXONA.voiceId ||
+            firstId("/voices", "id", {
+              filter: PERXONA.voiceLanguage && `language=${encodeURIComponent(PERXONA.voiceLanguage)}`,
+            }),
         ]);
         await loadPresenterEngine();
         // The engine registers <sv-presenter> a moment after its script loads. Until then the

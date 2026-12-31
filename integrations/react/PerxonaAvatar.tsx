@@ -73,6 +73,10 @@ type Props = {
   avatarId?: string;
   sceneId?: string;
   voiceId?: string;
+  /** Used when avatarId is empty: the avatar's catalog name, such as "cc076a02_female_polo". */
+  avatarName?: string;
+  /** Used when voiceId is empty: a short language code ("en", "ja", "zh") for the voice. */
+  voiceLanguage?: string;
   className?: string;
   onStatus?: (status: AvatarStatus, detail?: string) => void;
 };
@@ -98,17 +102,36 @@ function loadEngine(region: string) {
   return engineLoad;
 }
 
-async function firstId(api: string, key: string, path: string, field: string): Promise<string> {
-  // X-Connect-Key only: an Authorization header on the same request is rejected with 400.
-  const res = await fetch(`${api}${path}?size=1`, { headers: { "X-Connect-Key": key } });
-  if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
-  const id = (await res.json()).items?.[0]?.[field];
-  if (!id) throw new Error(`${path} returned no items`);
+type CatalogItem = { name?: string; thumbnail_urls?: Record<string, string | null> } & Record<string, unknown>;
+
+// The item named `name`, else the first with a thumbnail, else the first. `filter` narrows the
+// list (voices: "language=ja"); if it leaves nothing, the whole list is used.
+async function firstId(
+  api: string,
+  key: string,
+  path: string,
+  field: string,
+  { name = "", filter = "" }: { name?: string; filter?: string } = {},
+): Promise<string> {
+  const list = async (query: string): Promise<CatalogItem[]> => {
+    // X-Connect-Key only: an Authorization header on the same request is rejected with 400.
+    const res = await fetch(`${api}${path}?size=100${query ? `&${query}` : ""}`, {
+      headers: { "X-Connect-Key": key },
+    });
+    if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
+    return (await res.json()).items ?? [];
+  };
+  let items = await list(filter);
+  if (!items.length && filter) items = await list("");
+  const hasThumbnail = (i: CatalogItem) => Object.values(i.thumbnail_urls ?? {}).some(Boolean);
+  const item = (name && items.find((i) => i.name === name)) || items.find(hasThumbnail) || items[0];
+  const id = item?.[field];
+  if (typeof id !== "string" || !id) throw new Error(`${path} returned no items`);
   return id;
 }
 
 export const PerxonaAvatar = forwardRef<PerxonaAvatarHandle, Props>(function PerxonaAvatar(
-  { publishableKey, region = "asia", avatarId, sceneId, voiceId, className, onStatus },
+  { publishableKey, region = "asia", avatarId, sceneId, voiceId, avatarName, voiceLanguage, className, onStatus },
   ref,
 ) {
   const el = useRef<PresenterElement>(null);
@@ -147,9 +170,12 @@ export const PerxonaAvatar = forwardRef<PerxonaAvatarHandle, Props>(function Per
       try {
         // An avatar and a scene go together; present() needs a voice.
         const [a, s, v] = await Promise.all([
-          avatarId || firstId(api, publishableKey, "/assets/avatars", "avatar_id"),
+          avatarId || firstId(api, publishableKey, "/assets/avatars", "avatar_id", { name: avatarName }),
           sceneId || firstId(api, publishableKey, "/assets/scenes", "scene_id"),
-          voiceId || firstId(api, publishableKey, "/voices", "id"),
+          voiceId ||
+            firstId(api, publishableKey, "/voices", "id", {
+              filter: voiceLanguage ? `language=${encodeURIComponent(voiceLanguage)}` : "",
+            }),
         ]);
         await loadEngine(region);
         await customElements.whenDefined("sv-presenter");
